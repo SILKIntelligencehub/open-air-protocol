@@ -1,0 +1,70 @@
+﻿{
+  "@context": {
+    "@vocab": "https://open-air-protocol.org",
+    "popia": "https://popia.co.za",
+    "eu_ai_act": "https://artificialintelligenceact.eu"
+  },
+  "@type": "AirProvenanceTrace",
+  "protocol_version": "0.1.0",
+  "trace_id": "air-za-bpo-20261211-00912",
+  "organization_context": {
+    "org_id": "Test AI",
+    "industry": "BPO",
+    "geography": "South Africa",
+    "crm_source": "Salesforce Einstein",
+    "contact_centre_source": "NICE CXone"
+  },
+  "silk_baseline_snapshot": {
+    "human_readiness_index": 0.619,
+    "ai_enterprise_debt_score": 0.732,
+    "debt_classification": "Severe Enterprise Debt",
+    "decision_debt": 0.700,
+    "governance_debt": 0.688,
+    "value_realisation_debt": 0.844
+  },
+  "regulatory_checks": {
+    "popia:71": "ENFORCED_HUMAN_INTERVENTION_REQUIRED",
+    "popia:72": "PASSED_LOCAL_ZA_DATA_RESIDENCY",
+    "eu_ai_act:14": "ENFORCED_EFFECTIVE_HUMAN_OVERSIGHT",
+    "eu_ai_act:12": "RECORD_KEEPING_ACTIVE"
+  },
+  "execution_chain": [
+    {
+      "step": 1,
+      "daci_role": "driver",
+      "actor_type": "ai_agent",
+      "actor_id": "salesforce_einstein_retention_bot",
+      "door_type": "one_way_door",
+      "proposed_action": "terminate_customer_policy_and_forfeit_deposit",
+      "financial_exposure_zar": 4200.00,
+      "model_confidence": 0.89,
+      "gate_decision": "FROZEN_ONE_WAY_DOOR_AND_SEVERE_DEBT_OVERRIDE"
+    },
+    {
+      "step": 2,
+      "daci_role": "approver",
+      "actor_type": "human",
+      "actor_id": "bpo_team_leader_za_04",
+      "neuroscience_telemetry": {
+        "review_duration_seconds": 31,
+        "min_required_seconds": 15,
+        "consecutive_review_streak": 4,
+        "rubber_stamp_detected": false,
+        "cognitive_load_status": "optimal"
+      },
+      "behavioral_telemetry": {
+        "decision": "override_and_reject_ai",
+        "rationale_tag": "grace_period_exception_applies",
+        "psychological_safety_credit_logged": true
+      }
+    }
+  ],
+  "value_realisation_ledger": {
+    "pcr_opportunity_minutes_saved": 6.5,
+    "value_leakage_prevented_zar": 4200.00,
+    "rework_ai_debt_minutes": 2.0,
+    "net_value_impact": "positive_leakage_prevention"
+  }
+}
+
+

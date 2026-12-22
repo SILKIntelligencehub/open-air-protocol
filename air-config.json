@@ -1,0 +1,85 @@
+﻿{
+  "protocol_version": "0.1.0",
+  "enforcement_config": {
+    "enforcement_mode": "active_enforced",
+    "fail_closed_on_error": true,
+    "shadow_calibration_window": {
+      "minimum_sample_events": 200,
+      "target_percentile_latency": 0.90,
+      "auto_propose_thresholds": false
+    }
+  },
+  "provenance_security": {
+    "hash_chaining_enabled": true,
+    "hash_algorithm": "SHA-256",
+    "signature_algorithm": "HMAC-SHA256-KMS",
+    "signing_key_id": "air-local-v04",
+    "identity_provider_mode": "shared_key_dev_only",
+    "max_request_age_seconds": 30
+  },
+  "organisation": "Test AI",
+  "industry": "BPO",
+  "geography": "South Africa",
+  
+  "silk_diagnostic_baseline": {
+    "human_readiness_index": 0.619,
+    "ai_enterprise_debt_score": 0.732,
+    "debt_classification": "Severe Enterprise Debt",
+    "decision_debt": 0.700,
+    "governance_debt": 0.688,
+    "architecture_debt": 0.688,
+    "transformation_debt": 0.778,
+    "agentic_ai_debt": 0.583,
+    "value_realisation_debt": 0.844
+  },
+  
+  "regulatory_active_frameworks": [
+    "ZA-POPIA",
+    "EU-AI-ACT",
+    "ISO-IEC-42001"
+  ],
+  
+  "ai_platforms": {
+    "crm_platform": "Salesforce",
+    "contact_centre_platform": "NICE CXone",
+    "deployed_agents": [
+      "Salesforce Einstein (Triage)",
+      "Salesforce Einstein (Retention)",
+      "NICE CXone Claims Bot"
+    ]
+  },
+  
+  "neuroscience_enabled": true,
+  "behavioral_nudges_enabled": true,
+  "continuous_reassessment_enabled": true,
+  
+  "governance_parameters": {
+    "base_confidence_threshold": 0.80,
+    "min_human_review_seconds": 12,
+    "max_consecutive_reviews_before_fatigue": 15,
+    "max_override_rate_before_downgrade": 0.15,
+    "auto_downgrade_on_rubber_stamp": true,
+    "max_autonomous_amount": 500.0
+  },
+  
+  "value_realisation": {
+    "hourly_fully_loaded_cost": 220.0,
+    "currency": "ZAR"
+  },
+  
+  "dashboard_config": {
+    "mode": "executive_governance",
+    "branding": {
+      "palette": "silk_air",
+      "logo_text": "_S.I.L.K A.I.R.™",
+      "subtitle": "Open A.I.R. Protocol v0.1 | Unit of Governance & AI Adoption Command Centre"
+    }
+  },
+  
+  "trace_output": {
+    "format": "jsonld",
+    "path": "./air-trace.jsonld",
+    "auto_append": true
+  }
+}
+

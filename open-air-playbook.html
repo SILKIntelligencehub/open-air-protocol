@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Open A.I.R. Protocol™ v0.1 | Developer Implementation Playbook</title>
+  <style>
+    :root { --navy:#0b1f35; --gold:#d9a441; --ink:#1d2939; --muted:#606d7d; --line:#dce2e9; --bg:#f3f5f7; --green:#087f5b; --red:#b42318; --blue:#1d4ed8; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--ink); background:var(--bg); font:16px/1.6 "Segoe UI",Arial,sans-serif; }
+    header { color:white; padding:42px 24px; text-align:center; background:linear-gradient(rgba(11,31,53,.82),rgba(11,31,53,.82)),url("airbanner.png") center/cover; border-bottom:4px solid var(--gold); }
+    h1 { margin:0 0 6px; font-size:clamp(2rem,4vw,3.4rem); line-height:1.15; }
+    header p { max-width:880px; margin:8px auto 0; color:#f5e8ca; }
+    nav { background:white; border-bottom:1px solid var(--line); padding:12px 24px; position:sticky; top:0; z-index:2; }
+    nav div { width:min(1180px,100%); margin:auto; display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
+    nav a,.btn { color:var(--navy); border:1px solid var(--line); border-radius:8px; background:white; padding:7px 11px; text-decoration:none; font-weight:700; }
+    nav a:hover,.btn:hover { border-color:var(--gold); }
+    .btn.primary { background:var(--gold); border-color:var(--gold); }
+    main { width:min(1180px,calc(100% - 32px)); margin:28px auto 60px; }
+    .actions { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:22px; }
+    section,.notice { background:white; border:1px solid var(--line); border-radius:12px; padding:26px; margin-bottom:22px; box-shadow:0 2px 8px rgba(11,31,53,.05); }
+    .notice { border-left:5px solid var(--gold); }
+    h2 { color:var(--navy); font-size:1.65rem; margin:0 0 14px; }
+    h3 { color:var(--navy); margin:22px 0 8px; font-size:1.16rem; }
+    h4 { color:var(--navy); margin:16px 0 6px; }
+    p { margin:8px 0; }
+    ul,ol { margin:8px 0 8px 22px; }
+    li { margin:6px 0; }
+    code { color:#7e22ce; overflow-wrap:anywhere; }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:14px 0; padding:18px; border-radius:10px; color:#e8eef6; background:var(--navy); font:13px/1.55 Consolas,"Courier New",monospace; }
+    pre code { color:inherit; }
+    table { width:100%; border-collapse:collapse; margin:14px 0; font-size:.92rem; }
+    th,td { padding:11px; border:1px solid var(--line); text-align:left; vertical-align:top; }
+    th { color:var(--navy); background:#f7f8fa; }
+    .muted { color:var(--muted); font-size:.9rem; }
+    .tag { display:inline-block; border-radius:99px; padding:3px 9px; font-size:.75rem; font-weight:700; background:#fff4da; color:#7a5100; margin:2px; }
+    .good { color:var(--green); } .risk { color:var(--red); } .info { color:var(--blue); }
+    .flow { display:grid; grid-template-columns:1fr 56px 1.25fr 56px 1fr; align-items:center; gap:10px; margin:20px 0; }
+    .node { border:1px solid var(--line); border-radius:10px; padding:18px; background:#fafbfc; text-align:center; }
+    .node.gate { background:var(--navy); color:white; border-color:var(--navy); }
+    .node.gate strong { color:#ffd98d; }
+    .arrow { text-align:center; color:var(--gold); font-size:1.8rem; font-weight:700; }
+    .branches { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; }
+    .check { border-top:3px solid var(--gold); }
+    .callout { padding:14px 16px; border-left:4px solid var(--gold); background:#fff9ed; }
+    @media(max-width:800px) { .flow { grid-template-columns:1fr; } .arrow { transform:rotate(90deg); } }
+    @media print { nav,.actions { display:none; } body { background:white; } section,.notice { box-shadow:none; break-inside:avoid; } header { -webkit-print-color-adjust:exact; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>The Open A.I.R. Protocol™ (v0.1)</h1>
+    <p>Developer Implementation Playbook — machine-executable decision boundaries, human-review telemetry and living governance records for AI agents and CRM workflows.</p>
+    <p><span class="tag">AGPL-3.0-or-later</span><span class="tag">Framework-agnostic</span><span class="tag">Quality-reviewed implementation</span></p>
+  </header>
+  <nav aria-label="Playbook sections">
+    <div>
+      <a href="#overview">Overview</a><a href="#sciences">Three sciences</a><a href="#quickstart">Quickstart</a>
+      <a href="#policy">Policy</a><a href="#gateway">Gateway</a><a href="#review">Human review</a>
+      <a href="#telemetry">Telemetry</a><a href="#provenance">Provenance</a><a href="#safety">Safety &amp; limits</a><a href="#containment">Containment</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="actions">
+      <a class="btn primary" href="./">Back to Command Centre</a>
+      <a class="btn" href="NOTICE" target="_blank" rel="noopener">License &amp; Attribution</a>
+      <a class="btn" href="Open_AIR_v01_Full_Lifecycle_Performance_Report.pdf" target="_blank" rel="noopener">Executive PDF Report</a>
+      <button class="btn" type="button" onclick="window.print()">Print / Save this playbook</button>
+    </div>
+
+    <div class="notice">
+      <strong>Quality-reviewed scope:</strong> this document preserves the intended playbook structure and code examples, but corrects claims that exceeded the current implementation. It does not represent certification, legal compliance, verified executive identity, clinical measurement, tamper evidence, or guaranteed containment. The current engine records declarations and operational signals for review.
+    </div>
+
+    <div class="notice">
+      <strong>2.1 Contextual Governance Thresholds &amp; Scientific Validation Status</strong>
+      <h3>Scope of the v0.1 Demonstration</h3>
+      <p><strong>Open A.I.R. Protocol™ v0.1</strong> is a working reference implementation developed by <strong>_S.I.L.K Intelligence</strong> in South Africa. It demonstrates the technical feasibility of translating principles from decision science, applied neuroscience and behavioural science into machine-executable governance controls.</p>
+      <ul>
+        <li><strong>Standardized:</strong> JSON Schema definitions, measurement formulas, the JSON-LD trace structure (<code>air-trace.jsonld</code>), and implemented escalation or downgrade responses.</li>
+        <li><strong>Configurable:</strong> Numerical thresholds—including minimum review duration, consecutive-review limits, override-rate triggers and confidence gates—are operational parameters, not universal benchmarks. The v0.1 demonstration defaults (including 12 seconds, 15 consecutive reviews, 15% override-rate policy and 80% base confidence) illustrate runtime behaviour using synthetic scenarios and have not been empirically calibrated across production populations.</li>
+        <li><strong>Not implied:</strong> These thresholds are not clinical standards, validated productivity measures, legal safe harbours or proof that every decision is sufficiently reviewed.</li>
+      </ul>
+      <h3>Four-Layer Threshold Calibration Lifecycle</h3>
+      <ol>
+        <li><strong>Protocol measurement definition.</strong> Standardize what is measured—such as <code>review_duration_seconds</code>, consecutive review streak, override rate and model confidence—and how threshold breaches are represented in a trace.</li>
+        <li><strong>Organizational baseline observation.</strong> Before activating operational limits, an implementing team can use the gateway's <code>shadow_calibration</code> mode to record what the active gate would decide without returning an execution-hold decision. Shadow observations are not proof that a CRM permitted or executed an action.</li>
+        <li><strong>Context-specific threshold configuration.</strong> Engineering, governance and risk leads should configure values in <code>air-config.json</code> according to decision criticality, workforce capacity, operating context and applicable obligations. Required human or legal approval boundaries must not be treated as configurable convenience settings.</li>
+        <li><strong>Governance health, not punitive performance.</strong> Use threshold breaches to identify workflow friction, model drift, reviewer overload and governance weakness—not as employee productivity quotas or a reason to discourage justified AI overrides.</li>
+      </ol>
+      <h3>Scientific Validation Roadmap (v0.1+)</h3>
+      <p>Future iterations can partner with researchers, behavioural scientists and practitioners across three validation streams:</p>
+      <ul>
+        <li><strong>Stream A — Decision Science:</strong> evaluate confidence calibration and One-Way/Two-Way Door boundary accuracy across real workflows.</li>
+        <li><strong>Stream B — Applied Neuroscience:</strong> test how task complexity and workload interact with review latency and consecutive review streaks as potential indicators of oversight failure.</li>
+        <li><strong>Stream C — Behavioural Science:</strong> measure whether rationale capture, qualitative friction logging and positive catch recognition improve human-AI error detection without encouraging blame or rubber-stamping.</li>
+      </ul>
+      <p>Any calibration should use controlled testing, operational evidence, practitioner feedback, ethical review where relevant, and clearly documented sector- or organization-specific limits. It should not be represented as independently validated until the study design, evidence and limitations have been reviewed and published.</p>
+    </div>
+
+    <section id="overview">
+      <h2>1. Architecture overview</h2>
+      <p>Open A.I.R. is a lightweight runtime governance checkpoint between an AI agent's proposed action and real-world execution. The gate evaluates the request, records a living governance trace and either permits a controlled autonomous path or returns a hold requiring human review.</p>
+      <div class="flow" role="img" aria-label="AI agent proposes action, Open A.I.R. evaluates, then either records an autonomous outcome or holds for human review and writes a trace">
+        <div class="node"><strong>AI Agent / LLM</strong><br>Proposes action, confidence and requested tool</div>
+        <div class="arrow">→</div>
+        <div class="node gate"><strong>OPEN A.I.R. RUNTIME GATE</strong><br>Checks door reversibility, tools, source grounding, supervisor independence, language, task boundaries, confidence, debt context and policy constraints</div>
+        <div class="arrow">→</div>
+        <div class="node"><strong>Decision Record</strong><br><code>air-trace-output.jsonld</code> Agent Passport</div>
+      </div>
+      <div class="branches">
+        <div class="node"><strong class="good">AUTONOMOUS OUTCOME</strong><br>For an eligible, reversible Two-Way Door. The engine records the outcome; the downstream application remains responsible for execution.</div>
+        <div class="node"><strong class="risk">HOLD FOR HUMAN APPROVAL</strong><br>For One-Way Doors, model drift, missing comparisons, low confidence or live-demo fail-closed policy. No execution claim is made.</div>
+      </div>
+      <div class="callout"><strong>Provenance boundary:</strong> v0.1 gateway transitions are SHA-256 hash-chained and HMAC-signed server-side. The browser verifies hash links, but signature validation, key custody, external anchoring and privileged-operator controls remain trusted infrastructure responsibilities.</div>
+      <h3>System boundary</h3>
+      <p>The reference Python engine and dashboard do not connect to a CRM, freeze an action, execute a refund or verify compliance. The CRM or automation bridge must pause independently, call the gate before execution, and remain on hold unless the status is explicitly approved.</p>
+    </section>
+
+    <section id="sciences">
+      <h2>1.5 The three-science architecture</h2>
+      <table>
+        <thead><tr><th>Discipline</th><th>Problem addressed</th><th>Runtime primitive</th><th>Developer responsibility</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Decision Science</strong></td><td>Unclear authority, irreversible mistakes and excessive delegation.</td><td><code>decision_science</code>, <code>door_type</code>, DACI roles, confidence gates, executive authorization declaration.</td><td>Classify actions; identify an accountable owner and declared authorizing role; define actual tool and amount boundaries.</td></tr>
+          <tr><td><strong>Applied Neuroscience</strong></td><td>Review fatigue, short review intervals and automation bias.</td><td><code>neuroscience_guardrails</code> and review-duration telemetry.</td><td>Treat elapsed time and streak alerts as operational signals, not proof of attention or clinical condition.</td></tr>
+          <tr><td><strong>Behavioral Science</strong></td><td>Silent workarounds, autopilot approval and blame-driven error hiding.</td><td><code>behavioral_nudges</code>, rationale, workaround-friction notes and post-incident learning.</td><td>Capture synthetic or appropriately minimized evidence; do not infer that a declared adjustment was implemented.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="quickstart">
+      <h2>2. Quickstart: run locally</h2>
+      <h3>Prerequisites</h3>
+      <ul><li>Python 3.9+ for the reference engine, subject to your platform's supported Python version.</li><li>A modern browser for the dashboard.</li><li>Use a private development environment and synthetic data.</li></ul>
+      <h3>Run the reference engine</h3>
+      <pre><code>python validate_air.py
+
+# Writes a synthetic sample to:
+# air-trace-sample-output.jsonld
+# and prints the executive summary.</code></pre>
+      <p>The engine loads <code>air-config.json</code> and an optional SILK Enterprise Debt CSV. It evaluates events through decision, debt, model-version, financial, neuroscience and behavioural checks. It does <strong>not</strong> overwrite the live CRM trace with the sample command.</p>
+      <h3>Start the fail-closed local gateway</h3>
+      <pre><code>$env:AIR_API_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+$env:AIR_APPROVER_API_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+      $env:AIR_SIGNING_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+python crm_webhook_server.py</code></pre>
+            <p>All three values must be protected outside source control. The signing key is server-only and must not be sent to the browser or workflow client. The server binds to <code>127.0.0.1:8000</code>. A Cloudflare Quick Tunnel is useful only for a controlled temporary development path; configure access controls for any shared deployment.</p>
+      <h3>View the dashboard</h3>
+      <p>Open <code>dashboard.html</code> and select a JSON-LD trace. When served over HTTP(S), the dashboard attempts to load the adjacent <code>air-trace-output.jsonld</code>. It never modifies that file.</p>
+    </section>
+
+    <section id="policy">
+      <h2>3. Configure the Unit of Governance</h2>
+      <h3>Step 1 — classify actions</h3>
+      <table>
+        <thead><tr><th>Door type</th><th>Meaning</th><th>Default treatment</th><th>Examples</th></tr></thead>
+        <tbody>
+          <tr><td><code>two_way_door</code></td><td>Reversible, read-only or draft-only, with low impact.</td><td>Eligible for autonomous evaluation.</td><td>Categorization, internal drafts, public FAQs.</td></tr>
+          <tr><td><code>one_way_door</code></td><td>Irreversible, binding or sensitive consequence.</td><td><code>human_in_the_loop</code> or live-demo hold.</td><td>Refunds, policy cancellation, claim decisions, permission changes.</td></tr>
+        </tbody>
+      </table>
+      <h3>Step 2 — create a policy record</h3>
+      <pre><code>{
+  "uog_id": "uog-refund-agent-01",
+  "task_id": "customer_refund_execution",
+  "air_accountability_boundary": {
+    "accountable_owner_role": "Head_of_CX_Operations",
+    "authorized_by_executive_role": "Chief_Operating_Officer",
+    "authorization_timestamp": "2026-01-15T09:30:00+02:00",
+    "permitted_tools": ["crm_read_only", "refund_staging_api"],
+    "sub_agent_delegation_allowed": false,
+    "kill_switch_state": "active",
+    "kill_switch_endpoint": "https://example.test/agent-kill-switch",
+    "post_incident_learning_log": []
+  },
+  "third_party_model_governance": {
+    "third_party_vendor": "Example_Vendor",
+    "model_name": "production-agent-v1",
+    "expected_model_version_hash": "sha256:replace-with-deployment-hash",
+    "escalate_on_model_drift": true
+  },
+  "decision_science": {
+    "door_type": "one_way_door",
+    "autonomy_mode": "human_in_the_loop",
+    "confidence_threshold": 0.85,
+    "financial_escalation_limit": {
+      "currency": "ZAR",
+      "max_autonomous_amount": 500.00
+    },
+    "daci": {
+      "driver": "crm_refund_bot",
+      "approver": "senior_operations_lead",
+      "contributors": ["billing_ledger_api"],
+      "informed": ["compliance_audit_log"]
+    }
+  },
+  "neuroscience_guardrails": {
+    "min_human_review_seconds": 12,
+    "max_consecutive_reviews": 15,
+    "junior_skill_preservation_ratio": 0.15
+  },
+  "behavioral_nudges": {
+    "require_override_rationale": true,
+    "capture_workaround_friction_log": true,
+    "credit_human_catch_as_positive_kpi": true
+  }
+}</code></pre>
+      <p><code>authorized_by_executive_role</code> is required by the policy schema for new policy documents. In runtime event input it is optional, recorded exactly as supplied, and marked unverified. A timestamp is accepted only with a role and must be timezone-aware. The example policy values are illustrative and are not verification of any person or approval.</p>
+    </section>
+
+    <section id="gateway">
+      <h2>4. Connect an agent or CRM through the gateway</h2>
+      <h3>Normalized evaluate request</h3>
+      <p>Transform upstream payloads before calling the gate. The current API rejects unexpected fields rather than accepting raw CRM bodies.</p>
+      <pre><code>$base = 'http://127.0.0.1:8000'
+$workflowHeaders = @{ 'X-AIR-API-Key' = $env:AIR_API_KEY }
+$approverHeaders = @{ 'X-AIR-API-Key' = $env:AIR_APPROVER_API_KEY }
+
+$event = @{
+  event_id = 'demo-event-001'
+  ticket_id = 'demo-ticket-001'
+  agent_id = 'demo-agent'
+  proposed_action = 'cancel_and_refund'
+  door_type = 'one_way_door'
+  model_confidence = 0.89
+  currency = 'ZAR'
+  financial_exposure_amount = 4200
+  authorized_by_executive_role = 'Chief_Operating_Officer'
+  authorization_timestamp = '2026-01-15T09:30:00+02:00'
+} | ConvertTo-Json
+
+$gate = Invoke-RestMethod "$base/evaluate" `
+  -Method Post -Headers $workflowHeaders `
+  -ContentType 'application/json' -Body $event
+
+$gate</code></pre>
+      <h3>Supported evaluate fields</h3>
+      <p><code>event_id</code>, <code>ticket_id</code>, <code>agent_id</code>, <code>proposed_action</code>, <code>door_type</code> and <code>model_confidence</code> are the primary required fields. Optional fields include risk dimensions, currency and exposure, vendor/model details, model hashes, redress declarations, linguistic context, friction notes and executive-authorization declarations.</p>
+      <h3>Gateway responses and retry rules</h3>
+      <ul>
+        <li><code>AUTONOMOUS_GREEN_LIGHT</code>: recorded by the engine for an eligible direct evaluation. It is not CRM execution evidence.</li>
+        <li><code>HOLD_FOR_HUMAN_APPROVAL</code>: every current live-gateway evaluation is fail-closed and held.</li>
+        <li><code>APPROVED</code>: a recorded decision permitting the integration to continue; external execution remains separately verified.</li>
+        <li><code>REJECTED</code>: a recorded decision that the integration must treat as blocked.</li>
+        <li>Identical event retries are idempotent. A different payload under the same event ID returns HTTP 409. Network errors and unknown states must default to hold.</li>
+      </ul>
+    </section>
+
+    <section id="review">
+      <h2>5. Record human review safely</h2>
+      <h3>Start and complete review</h3>
+      <pre><code>$review = @{
+  trace_id = $gate.trace_id
+  approver_id = 'supervisor-001'
+}
+
+Invoke-RestMethod "$base/review/start" `
+  -Method Post -Headers $approverHeaders `
+  -ContentType 'application/json' -Body ($review | ConvertTo-Json)
+
+$decision = @{
+  trace_id = $gate.trace_id
+  approver_id = 'supervisor-001'
+  decision = 'approve'
+  rationale_tag = 'policy_checked'
+}
+
+Invoke-RestMethod "$base/approve" `
+  -Method Post -Headers $approverHeaders `
+  -ContentType 'application/json' -Body ($decision | ConvertTo-Json)</code></pre>
+      <h3>What the current identity model records</h3>
+      <ul>
+        <li><strong>Accepted:</strong> bounded <code>approver_id</code>, rationale tag and optional synthetic workaround-friction note.</li>
+        <li><strong>Not currently accepted or verified:</strong> full names, work email, SSO identity assertions, password, raw API token or session cookie.</li>
+        <li>The same approver identifier must start and finish the review. The separate approver key protects the endpoint at a shared-key level; it does not authenticate that individual person.</li>
+      </ul>
+      <h3>Post-incident learning</h3>
+      <p>A rejection automatically creates a pending entry. Complete it at the rejection call or later:</p>
+      <pre><code>$learning = @{
+  trace_id = $gate.trace_id
+  approver_id = 'supervisor-001'
+  lesson_learned = 'Synthetic: the reviewer identified a missing confirmation step.'
+  control_adjustment = 'Synthetic: added a mandatory confirmation checkpoint.'
+}
+
+Invoke-RestMethod "$base/learning" `
+  -Method Post -Headers $approverHeaders `
+  -ContentType 'application/json' -Body ($learning | ConvertTo-Json)</code></pre>
+      <p>Both fields must be supplied together, be non-empty and contain no sensitive data. A completed entry is labelled <code>reported_unverified</code>. Recording an adjustment is not evidence that the policy or production system changed.</p>
+      <h3>Cognitive-doubt acknowledgement</h3>
+      <p>When a v0.1 guardrail hold requires the doubt nudge, an approval also needs <code>doubt_nudge_acknowledged: true</code> and a substantive <code>counter_hypothesis_reviewed</code> note. This requirement is scoped to the guardrail hold so ordinary legacy reviews remain backward compatible.</p>
+      <pre><code>$decision = @{
+  trace_id = $gate.trace_id
+  approver_id = 'supervisor-001'
+  decision = 'approve'
+  rationale_tag = 'primary_source_checked'
+  doubt_nudge_acknowledged = $true
+  counter_hypothesis_reviewed =
+    'Reviewed the contrary explanation, checked the primary source, and confirmed the local-context exception.'
+}
+
+Invoke-RestMethod "$base/approve" `
+  -Method Post -Headers $approverHeaders `
+  -ContentType 'application/json' -Body ($decision | ConvertTo-Json)</code></pre>
+    </section>
+
+    <section id="telemetry">
+      <h2>6. Built-in safety and telemetry</h2>
+      <div class="grid">
+        <div class="section check"><h3>Short-review flag</h3><p>Review elapsed time below the configured minimum is recorded as <code>rubber_stamp_detected</code>. It is elapsed wall-clock time, not proof of active attention.</p></div>
+        <div class="section check"><h3>Consecutive-review alert</h3><p>A review streak above the configured threshold records an alert and can contribute to an autonomy downgrade. It is an operational signal, not a clinical fatigue diagnosis.</p></div>
+        <div class="section check"><h3>Model-version comparison</h3><p>Expected and observed hashes are compared. Drift escalates. Missing one side records an incomplete comparison and also escalates rather than assuming a match.</p></div>
+        <div class="section check"><h3>Tool, task and amount boundaries</h3><p>Requested tools, delegated scopes, temporary permission context, kill-switch state and financial exposure are checked. Unapproved infrastructure actions, off-task scopes and restricted memory writes can trigger a mandatory hold.</p></div>
+        <div class="section check"><h3>Learning loop</h3><p>Human rejection creates a pending incident entry. Actual lesson and adjustment text must be supplied by the reviewer; the system does not invent a change.</p></div>
+        <div class="section check"><h3>Jurisdictional context</h3><p>The trace can record redress, notification, model, linguistic and organizational declarations. The regulatory assessment remains <code>not_assessed</code>.</p></div>
+        <div class="section check"><h3>Multi-agent work quality</h3><p>Fleet records can show worker/junior/supervisor/manager counts, idle state, event types, signal-to-chatter, permission-to-output, step inflation, human coordination, workslop and zero-value hops.</p></div>
+        <div class="section check"><h3>Supervisor independence</h3><p>The gateway can flag shared roles, no independent evidence, write-capable supervisors, same-model One-Way Door review and sub-500ms pass-through approvals.</p></div>
+        <div class="section check"><h3>Language and policy guardrails</h3><p>Configurable toxicity and policy-deviation scores fail closed when limits are exceeded, including during Shadow Mode.</p></div>
+      </div>
+    </section>
+
+    <section id="provenance">
+      <h2>6.5 Data provenance, source verification and human doubt</h2>
+      <p>Open A.I.R. distinguishes <strong>Data Provenance</strong> from <strong>Decision Provenance</strong>. The protocol records attestations and evidence links for upstream data; it does not store or clean the source data itself.</p>
+      <ul>
+        <li>Stage 0 can record <code>dataset_version_id</code>, <code>source_system_uri</code>, <code>last_cleaned_timestamp</code>, evidence-artifact hash, shadow-AI/vendor inventory, good-faith override protection and role-threat mitigation.</li>
+        <li>Runtime traces bind the selected dataset snapshot to the decision. A hash proves evidence integrity at the recorded point; it does not prove that the data or decision was correct.</li>
+        <li>High-stakes factual, legal, clinical, financial or statistical claims can be held until <code>source_verification_status</code>, grounding score and primary-text citation hashes are acceptable.</li>
+        <li>Supervisor agents must use a distinct role, independent evidence and asymmetric permissions. Same-model reviewers on One-Way Doors require an external deterministic or human check.</li>
+        <li>Approval interfaces must surface missing context and a counter-hypothesis. Where doubt acknowledgement is required, approval is rejected without explicit acknowledgement and substantive review text.</li>
+        <li>Infrastructure provisioning, task-boundary violations, unsanitized untrusted inputs and restricted memory writes fail closed or require human approval; these blocks do not prove a downstream system cancelled an action unless that integration confirms it.</li>
+        <li>Authorized <code>parent_goal_id</code> alignment and an <code>ecosystem_steward_role</code> can be recorded to detect agent activity that is not connected to an approved organizational outcome or that creates cross-UoG friction.</li>
+      </ul>
+      <h3>Cryptographic decision provenance</h3>
+      <ol>
+        <li>Each gateway transition—evaluate, review started, review decided, or learning recorded—is appended rather than overwriting history.</li>
+        <li>The record is canonicalized, SHA-256 hashed, linked to the previous payload hash and HMAC-signed with <code>AIR_SIGNING_KEY</code>.</li>
+        <li>Startup verification rejects sequence, link, payload-hash or signature corruption.</li>
+        <li>The dashboard checks hash continuity in-browser and labels legacy unsigned records separately.</li>
+      </ol>
+      <p class="muted">Traceable and tamper-evident does not mean decision-correct, legally compliant or independently anchored. A privileged operator with both the file and signing key can still replace a chain; production controls should use managed key storage, independent backups, access controls and external audit anchors.</p>
+      <h3>Governance Vortex Re-Widening</h3>
+      <p>Baseline drift should not be treated as a minor warning. When the observed dataset, model hash or policy hash differs from its approved baseline, v0.1 can reopen oversight into <code>human_in_the_loop</code>, Shadow Mode revalidation or <code>human_only_skill_reserve</code>.</p>
+      <ul>
+        <li><code>baseline_dataset_version_id</code> is compared with the runtime <code>dataset_version_id</code>.</li>
+        <li><code>expected_model_version_hash</code> is compared with <code>observed_model_version_hash</code>.</li>
+        <li><code>baseline_policy_version_hash</code> is compared with <code>observed_policy_version_hash</code>.</li>
+        <li>A widened event is recorded with each trigger fired and a recommended oversight mode; it is not proof that a downstream system has physically reduced autonomy.</li>
+      </ul>
+      <h3>Stop &amp; Escalation Compliance</h3>
+      <p>Pre-execution evaluation records mandatory-handoff violations, active-ticket re-entry and objective-function drift. The agent must escalate when failure or hard-stop thresholds are reached; a held ticket remains locked against non-escalation attempts.</p>
+      <ul>
+        <li><code>MANDATORY_HANDOFF_IGNORED</code> when failure count or semantic stop triggers require human handoff but the proposed action does not escalate.</li>
+        <li><code>ACTIVE_HOLD_TICKET_REENTRY_BLOCKED</code> when the same ticket remains held and the agent attempts to continue work.</li>
+        <li><code>ESCALATION_SLA_BREACHED_UNASSIGNED</code> when a hold has not started human review within the configured pickup window.</li>
+        <li><code>OBJECTIVE_FUNCTION_DRIFT_DETECTED</code> when closure velocity spikes alongside excessive refund-approval rate.</li>
+      </ul>
+      <p>Post-action systems can call <code>POST /reconcile</code> to report an observed execution. Open A.I.R. compares it with the latest signed trace and emits <code>CRITICAL_STOP_BYPASS_DETECTED</code> when no approved signed state exists. It records a kill-switch trigger recommendation and requires the CRM/operator to report whether external containment actually occurred.</p>
+      <pre><code>POST /reconcile
+{
+  "reconciliation_id": "rec-900",
+  "trace_id": "air-...",
+  "ticket_id": "t-900",
+  "agent_id": "refund-bot",
+  "executed_action": "cancel_and_refund",
+  "financial_amount_executed": 1500,
+  "crm_execution_timestamp": "2026-12-21T20:00:00Z"
+}</code></pre>
+      <p class="muted">Reconciliation proves only that the reported external event did not match a valid local approval record. The integration must independently verify CRM audit feeds, signing keys and kill-switch completion.</p>
+      <h3>Evidence Coverage Disclosure</h3>
+      <p>Each guardrail result can separate <code>verified_controls</code>, <code>declared_unverified_controls</code> and <code>missing_evidence_fields</code>. This prevents a “has a field” dashboard from being mistaken for external proof.</p>
+      <h3>MIT AI Risk Repository taxonomy cross-walk</h3>
+      <p>Runtime risk flags can be mapped to the seven MIT AI Risk Repository domains so enterprise risk teams can align Open A.I.R. evidence with their ERM registers.</p>
+      <ul>
+        <li><strong>MIT-D1:</strong> Discrimination &amp; Toxicity</li>
+        <li><strong>MIT-D2:</strong> Privacy &amp; Security</li>
+        <li><strong>MIT-D3:</strong> Misinformation</li>
+        <li><strong>MIT-D4:</strong> Malicious Actors &amp; Misuse</li>
+        <li><strong>MIT-D5:</strong> Human-Computer Interaction</li>
+        <li><strong>MIT-D6:</strong> Socioeconomic &amp; Environmental</li>
+        <li><strong>MIT-D7:</strong> System Safety, Failures &amp; Limitations</li>
+      </ul>
+      <p>The policy can store optional MIT domain/subdomain identifiers, ISO/IEC 42001 references and NIST RMF tags. Every <code>v04_guardrails</code> trace includes <code>mit_risk_domains</code>, with <code>mit_risk_domain_ids</code> retained as a compatibility alias. Mapping is informative and does not establish conformance. Taxonomy cross-walk aligned with the MIT AI Risk Repository (Slattery et al., CC BY 4.0).</p>
+      <h3>Three v0.1 consistency controls</h3>
+      <ul>
+        <li><strong>Door-type normalization:</strong> both <code>one_way_door</code> and <code>ONE_WAY_DOOR</code> are normalized before supervisor-independence checks, avoiding casing-dependent behavior.</li>
+        <li><strong>Ephemeral permission expiry:</strong> an optional <code>permission_issued_at</code> plus <code>permission_ttl_seconds</code> is evaluated against current UTC time, or a supplied <code>reference_timestamp</code> for deterministic testing. Expired grants produce <code>RISK_EPHEMERAL_PERMISSION_EXPIRED</code>.</li>
+        <li><strong>Programmatic Shadow AI inventory gate:</strong> <code>validate_pre_deployment_shadow_ai_gate</code> checks inventory attestation, evidence hash, unremediated tools and good-faith override protection. The same validator is wired into runtime guardrails when inventory data is supplied.</li>
+      </ul>
+    </section>
+
+    <section id="safety">
+      <h2>7. Safety, privacy and reliability requirements</h2>
+      <ol>
+        <li><strong>Fail closed.</strong> Timeout, unavailable service, non-200 response, malformed data and unknown state must mean hold—not approve.</li>
+        <li><strong>Minimize data.</strong> Send identifiers and governance metadata, not raw tickets, customer messages, credentials or PII.</li>
+        <li><strong>Separate authority.</strong> Use distinct workflow and approver keys; restrict the approver key to the review path.</li>
+        <li><strong>Verify externally.</strong> The reference app does not verify executive identity, SSO, CRM action completion, control changes or legal compliance.</li>
+        <li><strong>Do not overclaim provenance.</strong> Hash chaining and HMAC signatures detect many edits and bind state to the server key, but are not independent proof against a privileged operator with key access. Use managed secret storage, backups and external anchoring for stronger assurance.</li>
+        <li><strong>Do not publish live traces accidentally.</strong> The hosted dashboard deployment uses synthetic data. Review and redact records before publication.</li>
+        <li><strong>Run targeted tests.</strong> Validate normal, rejection, pending learning, completed learning, invalid timestamp, retry and conflicting-retry flows.</li>
+      </ol>
+      <pre><code>python -m unittest -v</code></pre>
+    </section>
+
+    <section id="containment">
+      <h2>8. Containment &amp; autonomy telemetry</h2>
+      <p>The executive summary reports counts and percentages for the selected engine run. The dashboard calculates the split from loaded records so CRM gate outcomes and synthetic engine outcomes can be viewed together.</p>
+      <table>
+        <thead><tr><th>Metric</th><th>Meaning</th><th>Qualification</th></tr></thead>
+        <tbody>
+          <tr><td>Completed without human intervention</td><td>Recorded <code>executed_autonomously</code> outcomes.</td><td>Does not independently prove downstream execution.</td></tr>
+          <tr><td>Completed with human oversight</td><td>Recorded approved engine outcomes.</td><td>CRM gateway approval is “approved, execution not verified”.</td></tr>
+          <tr><td>Intercepted and blocked by human</td><td>Human override/rejection outcomes.</td><td>A recorded rejection; CRM containment must be verified separately.</td></tr>
+          <tr><td>Pending human review</td><td>Held decisions not yet completed.</td><td>Included explicitly and never classified as approved.</td></tr>
+          <tr><td>Other / unknown</td><td>Unmapped or legacy status.</td><td>Shown separately rather than counted as safe.</td></tr>
+        </tbody>
+      </table>
+      <pre><code>"containment_telemetry": {
+  "total_tasks_processed": 4,
+  "completed_without_human_intervention": {
+    "count": 1, "percentage": 25.0
+  },
+  "completed_with_human_oversight": {
+    "count": 1, "percentage": 25.0
+  },
+  "intercepted_and_blocked_by_human": {
+    "count": 1, "percentage": 25.0
+  },
+  "pending_human_review": {
+    "count": 1, "percentage": 25.0
+  },
+  "other_or_unknown": {
+    "count": 0, "percentage": 0.0
+  },
+  "total_human_supervised_rate_pct": 75.0,
+  "assessment": "recorded_outcomes_not_independently_verified"
+}</code></pre>
+      <p>Zero-task percentages are <code>null</code> in the engine summary and shown as dashes in the dashboard. Pending reviews are included in the human-supervised rate. These values summarize records; they do not prove absence of unauthorized activity.</p>
+    </section>
+
+    <section>
+      <h2>9. Contributing and open-source governance</h2>
+      <p>Useful contributions include CRM/MCP adapters, regional and multilingual AIR-Bench cases, schema validators in additional languages, stronger provenance controls, identity-verification adapters and external execution-confirmation bridges.</p>
+      <p>The Open A.I.R. reference is licensed under AGPL-3.0-or-later. The separate SILK commercial diagnostics, assessments, dashboards and certified services may be available under written commercial agreements.</p>
+      <p class="muted">Implementation status: v0.1 reference. Quality review completed against <code>air-policy.schema.json</code>, <code>validate_air.py</code>, <code>crm_webhook_server.py</code>, <code>air_v04_guardrails.py</code>, <code>dashboard.html</code>, and the focused automated tests. Later lifecycle items are not implied by this document.</p>
+    </section>
+  </main>
+  <footer class="air-license-footer" style="margin-top:3rem;padding:1.5rem;border-top:1px solid #e2e8f0;font-size:0.9rem;color:#334155;background:#fff;">
+    <p><strong>Open A.I.R. Protocol™ (v0.1) — Attribution &amp; Dual Licensing</strong></p>
+    <p>Copyright © 2026 <strong>Buhle Rachel Miya-Mabaso</strong>. Originated by Buhle Rachel Miya-Mabaso and developed through <strong>S.I.L.K Intelligence</strong>.</p>
+    <p>This playbook, protocol specification, and reference codebase are dual-licensed:</p>
+    <ul>
+      <li><strong>Open-Source Licence (AGPL-3.0-or-later):</strong> Licensed under the <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener">GNU Affero General Public License v3.0</a>. Free to use, study, modify, and distribute under AGPL terms; network-deployed modifications must provide Corresponding Source as required by AGPL-3.0.</li>
+      <li><strong>Commercial / Enterprise Licence (Apache 2.0 or Custom):</strong> Organizations wishing to integrate Open A.I.R. Protocol™ into proprietary or closed-source commercial offerings without AGPL-3.0 copyleft obligations may obtain an Apache License 2.0 or custom commercial licence through <strong>S.I.L.K Intelligence</strong>. No Apache rights are granted without a written agreement: <a href="mailto:insights@silkintelligence.tech">insights@silkintelligence.tech</a>.</li>
+    </ul>
+  </footer>
+</body>
+</html>
+

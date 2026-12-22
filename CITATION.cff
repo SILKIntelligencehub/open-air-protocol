@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use Open A.I.R. Protocol, please cite the version used and acknowledge its originator."
+title: "Open A.I.R. Protocol™"
+authors:
+  - family-names: "Miya-Mabaso"
+    given-names: "Buhle Rachel"
+version: "0.4.0"
+date-released: "2026-12-22"
+license: "AGPL-3.0-or-later"
+keywords:
+  - "AI governance"
+  - "human-centred AI"
+  - "AI adoption"
+  - "decision rights"
+abstract: "Open A.I.R. Protocol is an AI governance framework originated by Buhle Rachel Miya-Mabaso and developed through _S.I.L.K Intelligence™."

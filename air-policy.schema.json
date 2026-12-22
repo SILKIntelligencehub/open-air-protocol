@@ -1,0 +1,558 @@
+﻿{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://open-air-protocol.org",
+  "title": "Open A.I.R. Governance Policy v0.1.0 (POPIA, EU AI Act & ISO/IEC 42001 Design Mapping)",
+  "description": "Machine-executable Unit of Governance policy combining agentic accountability, decision rights, review guardrails, third-party model governance, customer redress declarations, and SILK A.I.R.™ debt baselines. Framework references are mappings, not claims of legal compliance or certification.",
+  "type": "object",
+  "required": [
+    "protocol_version",
+    "organization_context",
+    "silk_diagnostic_baseline",
+    "regulatory_compliance",
+    "units_of_governance"
+  ],
+  "properties": {
+    "protocol_version": { "type": "string", "const": "0.1.0" },
+    "enforcement_config": {
+      "type": "object",
+      "required": ["enforcement_mode", "fail_closed_on_error"],
+      "properties": {
+        "enforcement_mode": { "type": "string", "enum": ["shadow_calibration", "active_enforced"], "default": "shadow_calibration" },
+        "fail_closed_on_error": { "type": "boolean", "const": true },
+        "shadow_calibration_window": {
+          "type": "object",
+          "properties": {
+            "minimum_sample_events": { "type": "integer", "minimum": 1, "default": 200 },
+            "target_percentile_latency": { "type": "number", "minimum": 0.5, "maximum": 0.99, "default": 0.90 },
+            "auto_propose_thresholds": { "type": "boolean", "default": false }
+          }
+        }
+      }
+    },
+    "provenance_security": {
+      "type": "object",
+      "description": "Configuration for server-signed hash chaining. Browser verification can check hash links, but signature verification requires the trusted verifier or public key.",
+      "required": ["hash_chaining_enabled", "signature_algorithm", "identity_provider_mode"],
+      "properties": {
+        "hash_chaining_enabled": { "type": "boolean", "const": true },
+        "hash_algorithm": { "type": "string", "enum": ["SHA-256"], "default": "SHA-256" },
+        "signature_algorithm": { "type": "string", "enum": ["HMAC-SHA256-KMS", "Ed25519", "ECDSA-P256"] },
+        "signing_key_id": { "type": "string", "minLength": 1 },
+        "identity_provider_mode": { "type": "string", "enum": ["oidc_jwt_verified", "mtls_client_cert", "shared_key_dev_only"] },
+        "max_request_age_seconds": { "type": "integer", "minimum": 5, "maximum": 300, "default": 30 }
+      }
+    },
+    "ecosystem_stewardship": {
+      "type": "object",
+      "properties": {
+        "ecosystem_steward_role": { "type": "string" },
+        "authorized_parent_goal_ids": { "type": "array", "items": { "type": "string" } },
+        "cross_uog_handoff_friction_review_required": { "type": "boolean", "default": true }
+      }
+    },
+    "evidence_coverage_summary": {
+      "type": "object",
+      "description": "Separates deterministically enforced controls, declared organizational controls, and omitted evidence fields.",
+      "required": ["verified_controls", "declared_unverified_controls", "missing_evidence_fields"],
+      "properties": {
+        "verified_controls": { "type": "array", "items": { "type": "string" } },
+        "declared_unverified_controls": { "type": "array", "items": { "type": "string" } },
+        "missing_evidence_fields": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "standards_and_taxonomy_alignment": {
+      "type": "object",
+      "description": "Informative cross-walk to external risk taxonomies and standards. Mapping does not establish conformance or certification.",
+      "properties": {
+        "mit_risk_repository_version": {
+          "type": "string",
+          "default": "2026-12-CC-BY-4.0"
+        },
+        "mit_risk_domain_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "MIT-D1_DISCRIMINATION_AND_TOXICITY",
+              "MIT-D2_PRIVACY_AND_SECURITY",
+              "MIT-D3_MISINFORMATION",
+              "MIT-D4_MALICIOUS_ACTORS_AND_MISUSE",
+              "MIT-D5_HUMAN_COMPUTER_INTERACTION",
+              "MIT-D6_SOCIOECONOMIC_AND_ENVIRONMENTAL",
+              "MIT-D7_SYSTEM_SAFETY_FAILURES_AND_LIMITATIONS"
+            ]
+          }
+        },
+        "mit_subdomain_ids": { "type": "array", "items": { "type": "string" } },
+        "iso_42001_control_refs": { "type": "array", "items": { "type": "string" } },
+        "nist_rmf_function_refs": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "pre_deployment_readiness_gate": {
+      "type": "object",
+      "description": "Optional Stage 0 Go/No-Go gate. It records readiness declarations before runtime deployment and does not establish legal compliance.",
+      "required": [
+        "gate_status",
+        "business_problem_fit",
+        "data_readiness_audit",
+        "recourse_by_design_verified",
+        "vendor_transparency_verified"
+      ],
+      "properties": {
+        "gate_status": {
+          "type": "string",
+          "enum": ["GO_APPROVED_FOR_DEPLOYMENT", "CONDITIONAL_SANDBOX_ONLY", "NO_GO_REMEDIATE_FIRST"]
+        },
+        "business_problem_fit": {
+          "type": "object",
+          "required": ["defined_bottleneck", "non_ai_baseline_measured", "target_kpi"],
+          "properties": {
+            "defined_bottleneck": { "type": "string", "minLength": 1 },
+            "non_ai_baseline_measured": { "type": "boolean" },
+            "target_kpi": { "type": "string", "minLength": 1 }
+          }
+        },
+        "data_readiness_audit": {
+          "type": "object",
+          "required": ["data_completeness_score", "popia_consent_verified", "representativeness_checked", "lineage_documented"],
+          "properties": {
+            "data_completeness_score": { "type": "number", "minimum": 0, "maximum": 1 },
+            "popia_consent_verified": { "type": "boolean" },
+            "representativeness_checked": { "type": "boolean" },
+            "lineage_documented": { "type": "boolean" },
+            "dataset_version_id": { "type": "string", "minLength": 1 },
+            "source_system_uri": { "type": "string", "format": "uri" },
+            "last_cleaned_timestamp": { "type": "string", "format": "date-time" },
+            "evidence_artifact_hash": {
+              "type": "string",
+              "pattern": "^sha256:[a-f0-9]{64}$",
+              "description": "Digest of a referenced data-quality or privacy evidence artifact."
+            },
+            "evidence_uri": { "type": "string", "format": "uri" }
+          }
+        },
+        "recourse_by_design_verified": { "type": "boolean" },
+        "vendor_transparency_verified": { "type": "boolean" },
+        "model_evaluation_and_red_team": {
+          "type": "object",
+          "properties": {
+            "tevv_completed": { "type": "boolean" },
+            "adversarial_red_team_passed": { "type": "boolean" },
+            "bias_audit_passed": { "type": "boolean" },
+            "independent_qa_lab_id": { "type": "string" },
+            "known_generalizability_limits": { "type": "array", "items": { "type": "string" } },
+            "tevv_report_hash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" }
+          }
+        },
+        "shadow_ai_and_vendor_inventory": {
+          "type": "object",
+          "required": ["shadow_ai_and_vendor_inventory_verified", "embedded_vendor_ai_features_catalogued", "unapproved_shadow_tools_detected", "unapproved_tools_remediated_or_blocked", "good_faith_override_protection"],
+          "properties": {
+            "shadow_ai_and_vendor_inventory_verified": { "type": "boolean" },
+            "inventory_audit_date_utc": { "type": "string", "format": "date-time" },
+            "inventory_evidence_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "embedded_vendor_ai_features_catalogued": { "type": "integer", "minimum": 0 },
+            "unapproved_shadow_tools_detected": { "type": "integer", "minimum": 0 },
+            "unapproved_tools_remediated_or_blocked": { "type": "boolean" },
+            "good_faith_override_protection": { "type": "boolean" }
+          }
+        },
+        "workforce_psychological_safety_and_role_clarity": {
+          "type": "object",
+          "properties": {
+            "good_faith_override_protection": { "type": "boolean" },
+            "role_threat_mitigation_plan": { "type": "boolean" }
+          }
+        },
+        "remediation_mandates": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "organization_context": {
+      "type": "object",
+      "required": ["org_id", "industry", "geography", "tech_stack"],
+      "properties": {
+        "org_id": { "type": "string" },
+        "industry": { "type": "string", "examples": ["BPO", "Financial Services", "Public Sector"] },
+        "geography": { "type": "string", "examples": ["South Africa", "EU", "UK", "US"] },
+        "linguistic_and_population_context": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Declared language and population context for impact assessment; do not include personal data."
+        },
+        "tech_stack": {
+          "type": "object",
+          "properties": {
+            "crm_platform": { "type": "string", "examples": ["Salesforce", "Zendesk"] },
+            "contact_centre_platform": { "type": "string", "examples": ["NICE CXone", "Genesys"] },
+            "ai_platforms": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "silk_diagnostic_baseline": {
+      "type": "object",
+      "description": "Ingested from SILK A.I.R.™ Executive, Human Readiness, and Enterprise Debt assessments (0.0 to 1.0 scale).",
+      "required": [
+        "human_readiness_index",
+        "ai_enterprise_debt_score",
+        "decision_debt",
+        "agentic_ai_debt",
+        "governance_debt",
+        "architecture_debt",
+        "transformation_debt"
+      ],
+      "properties": {
+        "human_readiness_index": { "type": "number", "minimum": 0, "maximum": 1 },
+        "ai_enterprise_debt_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "debt_classification": {
+          "type": "string",
+          "enum": ["Low Enterprise Debt", "Moderate Enterprise Debt", "High Enterprise Debt", "Severe Enterprise Debt", "Critical Enterprise Debt"]
+        },
+        "decision_debt": { "type": "number", "minimum": 0, "maximum": 1 },
+        "agentic_ai_debt": { "type": "number", "minimum": 0, "maximum": 1 },
+        "governance_debt": { "type": "number", "minimum": 0, "maximum": 1 },
+        "architecture_debt": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "SILK baseline measure for legacy-system constraints."
+        },
+        "transformation_debt": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "SILK baseline measure for silo and cross-functional friction."
+        },
+        "data_readiness_debt": { "type": "number", "minimum": 0, "maximum": 1 },
+        "value_realisation_debt": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "regulatory_compliance": {
+      "type": "object",
+      "required": [
+        "active_frameworks",
+        "popia_sec71_automated_decision_safeguard",
+        "eu_ai_act_risk_tier",
+        "customer_redress_and_appeal"
+      ],
+      "properties": {
+        "active_frameworks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["ZA-POPIA", "EU-AI-ACT", "EU-GDPR", "UK-GDPR", "ISO-IEC-42001"]
+          }
+        },
+        "popia_sec71_automated_decision_safeguard": { "type": "boolean" },
+        "popia_sec72_cross_border_check": { "type": "boolean" },
+        "eu_ai_act_risk_tier": {
+          "type": "string",
+          "enum": ["minimal_risk", "limited_risk_transparency", "high_risk_art14_oversight"]
+        },
+        "customer_redress_and_appeal": {
+          "type": "object",
+          "description": "Declared appeal and notification controls for review; configuration does not establish legal compliance or availability in practice.",
+          "required": ["appeal_redress_available", "customer_notification_required"],
+          "properties": {
+            "appeal_redress_available": { "type": "boolean" },
+            "customer_notification_required": { "type": "boolean" },
+            "redress_channel_uri": { "type": "string", "format": "uri" }
+          }
+        }
+      }
+    },
+    "units_of_governance": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Unit of Governance: smallest independently governable agent/workflow boundary with owner, authorisation limits, and intervention mechanism.",
+      "items": {
+        "type": "object",
+        "required": [
+          "uog_id",
+          "task_id",
+          "air_accountability_boundary",
+          "third_party_model_governance",
+          "air_risk_tiering",
+          "decision_science",
+          "neuroscience_guardrails",
+          "behavioral_nudges",
+          "continuous_reassessment",
+          "value_realisation_targets"
+        ],
+        "properties": {
+          "uog_id": { "type": "string", "description": "Unique Unit of Governance identifier." },
+          "task_id": { "type": "string" },
+          "air_accountability_boundary": {
+            "type": "object",
+            "required": ["accountable_owner_role", "authorized_by_executive_role", "permitted_tools", "sub_agent_delegation_allowed", "kill_switch_state", "kill_switch_endpoint"],
+            "properties": {
+              "accountable_owner_role": { "type": "string" },
+              "authorized_by_executive_role": {
+                "type": "string", "minLength": 1,
+                "description": "Declared executive role authorizing the boundary; not independently verified."
+              },
+              "authorization_timestamp": { "type": "string", "format": "date-time" },
+              "executive_oidc_subject_id": {
+                "type": "string", "minLength": 1,
+                "description": "OIDC subject only; an identity provider verifier must validate the assertion."
+              },
+              "authorization_signature": {
+                "type": "string", "minLength": 1,
+                "description": "Server-verified authorization signature or attestation reference."
+              },
+              "post_incident_learning_log": {
+                "type": "array",
+                "description": "Reported incident lessons and control adjustments; recording a claim does not verify its implementation.",
+                "items": {
+                  "type": "object",
+                  "required": ["incident_trace_id", "recorded_at", "lesson_learned", "control_adjustment"],
+                  "properties": {
+                    "incident_trace_id": { "type": "string", "minLength": 1 },
+                    "recorded_at": { "type": "string", "format": "date-time" },
+                    "lesson_learned": { "type": "string", "minLength": 1 },
+                    "control_adjustment": { "type": "string", "minLength": 1 }
+                  }
+                }
+              },
+              "permitted_tools": { "type": "array", "items": { "type": "string" } },
+              "sub_agent_delegation_allowed": { "type": "boolean" },
+              "kill_switch_state": { "type": "string", "enum": ["active", "paused_for_review", "revoked", "decommissioned_revoked"] },
+              "kill_switch_endpoint": { "type": "string", "format": "uri" }
+            }
+          },
+          "third_party_model_governance": {
+            "type": "object",
+            "description": "Declared vendor and expected model-version identity for drift monitoring; values must be checked against observed deployment data.",
+            "required": ["third_party_vendor", "model_name", "expected_model_version_hash"],
+            "properties": {
+              "third_party_vendor": { "type": "string", "minLength": 1 },
+              "model_name": { "type": "string", "minLength": 1 },
+              "expected_model_version_hash": { "type": "string", "minLength": 1 },
+              "escalate_on_model_drift": { "type": "boolean" }
+            }
+          },
+          "air_risk_tiering": {
+            "type": "object",
+            "description": "Agentic Agency, Impact, and Reach risk scoring (0.0 to 1.0 scale).",
+            "required": ["agency_score", "impact_score", "reach_score"],
+            "properties": {
+              "agency_score": { "type": "number", "minimum": 0, "maximum": 1 },
+              "impact_score": { "type": "number", "minimum": 0, "maximum": 1 },
+              "reach_score": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          },
+          "decision_science": {
+            "type": "object",
+            "required": ["door_type", "autonomy_mode", "confidence_threshold", "daci"],
+            "properties": {
+              "door_type": { "type": "string", "enum": ["two_way_door", "one_way_door"] },
+              "autonomy_mode": {
+                "type": "string",
+                "enum": ["autonomous_execute", "human_in_the_loop", "human_only_skill_reserve"]
+              },
+              "confidence_threshold": { "type": "number", "minimum": 0, "maximum": 1 },
+              "financial_escalation_limit": {
+                "type": "object",
+                "required": ["currency", "max_autonomous_amount"],
+                "properties": {
+                  "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+                  "max_autonomous_amount": { "type": "number", "minimum": 0 }
+                }
+              },
+              "daci": {
+                "type": "object",
+                "required": ["driver", "approver", "informed"],
+                "properties": {
+                  "driver": { "type": "string" },
+                  "approver": { "type": "string" },
+                  "contributors": { "type": "array", "items": { "type": "string" } },
+                  "informed": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          },
+          "neuroscience_guardrails": {
+            "type": "object",
+            "required": ["min_human_review_seconds", "max_consecutive_reviews", "junior_skill_preservation_ratio"],
+            "properties": {
+              "min_human_review_seconds": { "type": "integer" },
+              "max_consecutive_reviews": { "type": "integer" },
+              "junior_skill_preservation_ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+            }
+          },
+          "behavioral_nudges": {
+            "type": "object",
+            "required": [
+              "require_override_rationale",
+              "capture_workaround_friction_log",
+              "credit_human_catch_as_positive_kpi"
+            ],
+            "properties": {
+              "require_override_rationale": { "type": "boolean" },
+              "capture_workaround_friction_log": { "type": "boolean" },
+              "credit_human_catch_as_positive_kpi": { "type": "boolean" },
+              "cognitive_doubt_nudges": {
+                "type": "object",
+                "properties": {
+                  "surface_uncertainty_and_counterfactuals": { "type": "boolean", "default": true },
+                  "require_contextual_gap_disclosure": { "type": "boolean", "default": true },
+                  "missing_context_flags": {
+                    "type": "array",
+                    "items": { "type": "string", "enum": ["low_local_language_coverage", "foreign_jurisdiction_training_bias", "incomplete_historical_dataset", "unverified_secondary_source", "high_fluency_low_evidence_warning"] }
+                  },
+                  "mandatory_counter_hypothesis": { "type": "string", "minLength": 20 },
+                  "require_doubt_acknowledgement": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          },
+          "language_and_policy_guardrails": {
+            "type": "object",
+            "properties": {
+              "toxicity_monitoring_enabled": { "type": "boolean", "default": true },
+              "max_toxicity_score": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.15 },
+              "max_policy_deviation_score": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.20 },
+              "block_on_violation": { "type": "boolean", "default": true },
+              "supported_languages": { "type": "array", "items": { "type": "string" } }
+            }
+          },
+          "pre_execution_verification_gate": {
+            "type": "object",
+            "properties": {
+              "provenance_and_citation_check": {
+                "type": "object",
+                "properties": {
+                  "require_source_grounding": { "type": "boolean", "default": true },
+                  "source_verification_status": { "type": "string", "enum": ["verified_against_primary_text", "partially_verified_requires_check", "unverified_claim", "not_applicable_routine_task"] },
+                  "minimum_grounding_score": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.85 },
+                  "verified_citations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "claim_excerpt": { "type": "string" },
+                        "source_title": { "type": "string" },
+                        "source_uri": { "type": "string", "format": "uri" },
+                        "primary_text_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                        "jurisdiction_match": { "type": "boolean" }
+                      },
+                      "required": ["claim_excerpt", "source_title", "primary_text_sha256", "jurisdiction_match"]
+                    }
+                  },
+                  "block_approval_on_unverified_claim": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          },
+          "supervisor_independence_guardrails": {
+            "type": "object",
+            "required": ["require_distinct_role_mandate", "require_independent_evidence_access", "enforce_asymmetric_permissions", "same_foundation_model_policy"],
+            "properties": {
+              "require_distinct_role_mandate": { "type": "boolean", "default": true },
+              "require_independent_evidence_access": { "type": "boolean", "default": true },
+              "enforce_asymmetric_permissions": { "type": "boolean", "default": true },
+              "same_foundation_model_policy": { "type": "string", "enum": ["allow_with_strict_role_and_tool_separation", "require_deterministic_rule_engine", "escalate_one_way_doors_to_human"], "default": "escalate_one_way_doors_to_human" },
+              "flag_rubber_stamp_supervisor_ms": { "type": "integer", "minimum": 0, "default": 500 }
+            }
+          },
+          "lifecycle_decommissioning_policy": {
+            "type": "object",
+            "required": ["auto_revoke_on_critical_drift", "max_debt_score_before_retirement", "retirement_record"],
+            "properties": {
+              "auto_revoke_on_critical_drift": { "type": "boolean", "default": true },
+              "max_debt_score_before_retirement": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.85 },
+              "scheduled_review_date": { "type": "string", "format": "date" },
+              "retirement_record": {
+                "type": "object",
+                "required": ["status"],
+                "properties": {
+                  "status": { "type": "string", "enum": ["operational", "sunset_pending", "decommissioned"] },
+                  "decommissioned_at": { "type": "string", "format": "date-time" },
+                  "decommission_reason": { "type": "string" },
+                  "authorized_by_oidc_subject": { "type": "string" },
+                  "downstream_webhooks_revoked": { "type": "boolean" }
+                }
+              }
+            }
+          },
+          "multi_agent_orchestration_guardrails": {
+            "type": "object",
+            "description": "Optional configurable parameters for worker, supervisor and manager agents. Defaults are operational examples, not universal benchmarks.",
+            "properties": {
+              "hierarchy_role": { "type": "string", "enum": ["worker_agent", "junior_agent", "supervisor_agent", "manager_agent"] },
+              "max_agents_per_human_manager": { "type": "integer", "minimum": 1, "default": 15 },
+              "max_permission_checks_per_task": { "type": "integer", "minimum": 1, "default": 5 },
+              "max_sub_agent_spawn_depth": { "type": "integer", "minimum": 0 },
+              "max_ceremonial_chatter_ratio": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.10 },
+              "require_structured_schema_handoffs": { "type": "boolean" },
+              "flag_zero_value_passthrough": { "type": "boolean" }
+              ,
+              "max_step_inflation_ratio": { "type": "number", "minimum": 1, "default": 1.5 },
+              "block_unapproved_infra_provisioning": { "type": "boolean", "default": true },
+              "min_human_to_human_coordination_ratio": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.15 },
+              "min_outcome_to_artifact_efficiency": { "type": "number", "minimum": 0, "default": 0.25 },
+              "permission_ttl_seconds": { "type": "integer", "minimum": 1 },
+              "permission_issued_at": { "type": "string", "format": "date-time" },
+              "allowed_tool_scopes": { "type": "array", "items": { "type": "string" } },
+              "memory_write_restricted_for_untrusted_inputs": { "type": "boolean", "default": true },
+              "require_parent_goal_alignment": { "type": "boolean", "default": true }
+            },
+            "additionalProperties": false
+          },
+          "continuous_reassessment": {
+            "type": "object",
+            "description": "Autonomy Drift continuous reassessment: automatically downgrades agent autonomy if override rate or rubber-stamping spikes.",
+            "required": ["max_override_rate_before_downgrade", "auto_downgrade_on_rubber_stamp"],
+            "properties": {
+              "max_override_rate_before_downgrade": { "type": "number", "minimum": 0, "maximum": 1 },
+              "auto_downgrade_on_rubber_stamp": { "type": "boolean" }
+              ,
+              "vortex_widening_triggers": {
+                "type": "object",
+                "required": ["reopen_on_dataset_change", "reopen_on_model_drift", "reopen_on_policy_update", "widened_oversight_mode"],
+                "properties": {
+                  "reopen_on_dataset_change": { "type": "boolean", "default": true },
+                  "reopen_on_model_drift": { "type": "boolean", "default": true },
+                  "reopen_on_policy_update": { "type": "boolean", "default": true },
+                  "widened_oversight_mode": {
+                    "type": "string",
+                    "enum": ["human_in_the_loop", "shadow_calibration_revalidation", "human_only_skill_reserve"],
+                    "default": "human_in_the_loop"
+                  }
+                }
+              }
+            }
+          },
+          "stop_and_escalation_guardrails": {
+            "type": "object",
+            "description": "Deterministic hard-stop, handoff, objective-drift, and post-action reconciliation thresholds.",
+            "properties": {
+              "max_failed_attempts_before_handoff": { "type": "integer", "minimum": 1, "default": 2 },
+              "mandatory_stop_keywords": {
+                "type": "array",
+                "items": { "type": "string" },
+                "default": ["lawyer", "ombudsman", "regulator", "legal_notice"]
+              },
+              "max_velocity_multiplier": { "type": "number", "minimum": 1, "default": 1.5 },
+              "max_refund_approval_rate": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.25 },
+              "max_escalation_pickup_seconds": { "type": "integer", "minimum": 1, "default": 900 },
+              "require_post_execution_reconciliation": { "type": "boolean", "default": true },
+              "auto_trigger_kill_switch_on_stop_bypass": { "type": "boolean", "default": true }
+            },
+            "additionalProperties": false
+          },
+          "value_realisation_targets": {
+            "type": "object",
+            "properties": {
+              "baseline_manual_minutes": { "type": "number", "minimum": 0 },
+              "hourly_fully_loaded_cost": { "type": "number", "minimum": 0 },
+              "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": []
+}
+

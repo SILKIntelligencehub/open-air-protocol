@@ -1,0 +1,991 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>_S.I.L.K A.I.R.™ v0.1 | Open A.I.R. Protocol™ &amp; AI Adoption Command Centre</title>
+  <style>
+    :root {
+      --bg: #f3f5f7;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --border: #dce2e9;
+      --text: #1d2939;
+      --muted: #606d7d;
+      --accent: #d9a441;
+      --silk-navy: #0b1f35;
+      --silk-gold: #d9a441;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a855f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { max-width: 1400px; margin: 0 auto; padding: 0 24px 32px; }
+    .hero-banner {
+      min-height: 220px; margin-bottom: 24px; padding: 42px 24px; display: grid; place-items: center;
+      color: #ffffff; text-align: center;
+      background: linear-gradient(rgba(11,31,53,.78), rgba(11,31,53,.78)), url("airbanner.png") center/cover no-repeat;
+      border-bottom: 4px solid var(--silk-gold);
+    }
+    .hero-banner h1 { font-size: clamp(2rem, 4vw, 3rem); letter-spacing: -0.03em; }
+    .hero-banner h1 span { color: var(--silk-gold); }
+    .hero-banner p { max-width: 920px; margin: 8px auto 0; color: rgba(255,255,255,.94); }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; margin-bottom: 24px; gap: 16px; box-shadow: 0 2px 10px rgba(11,31,53,.05);
+    }
+    .brand h1 { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand h1 span { color: var(--silk-gold); }
+    .brand p { color: var(--muted); font-size: 0.88rem; }
+    .brand p strong { color: var(--silk-navy); }
+    .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .control-field { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.75rem; }
+    .control-field select, .control-field input {
+      max-width: 150px; background: var(--surface-alt); color: var(--text);
+      border: 1px solid var(--border); border-radius: 6px; padding: 8px;
+    }
+    .control-field input { width: 100px; }
+    .display-note { color: var(--muted); font-size: 0.72rem; }
+    .load-status { color: var(--muted); font-size: 0.75rem; }
+    .btn {
+      display: inline-block; text-decoration: none; line-height: 1.2;
+      background: var(--surface-alt); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 0.85rem; font-weight: 600;
+      transition: 0.2s;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--silk-gold); color: var(--silk-navy); border: none; }
+    .btn-primary:hover { opacity: 0.9; color: var(--silk-navy); }
+    input[type="file"] { display: none; }
+
+    .banner {
+      background: linear-gradient(90deg, rgba(11,31,53,.06), rgba(217,164,65,.14));
+      border: 1px solid rgba(217,164,65,.35); border-radius: 10px; padding: 14px 18px;
+      margin-bottom: 24px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      font-size: 0.86rem;
+    }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+    }
+    .badge-red { background: rgba(239,68,68,0.12); color: #b91c1c; border: 1px solid rgba(239,68,68,0.3); }
+    .badge-green { background: rgba(16,185,129,0.12); color: #047857; border: 1px solid rgba(16,185,129,0.3); }
+    .badge-amber { background: rgba(245,158,11,0.14); color: #92400e; border: 1px solid rgba(245,158,11,0.3); }
+    .badge-blue { background: rgba(59,130,246,0.12); color: #1d4ed8; border: 1px solid rgba(59,130,246,0.3); }
+    .badge-purple { background: rgba(168,85,247,0.12); color: #7e22ce; border: 1px solid rgba(168,85,247,0.3); }
+
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+      box-shadow: 0 2px 8px rgba(11,31,53,.04);
+    }
+    .card-title { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 8px; }
+    .card-value { font-size: 1.8rem; font-weight: 700; margin-bottom: 4px; }
+    .card-sub { font-size: 0.8rem; color: var(--muted); }
+
+    .silk-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px;
+    }
+    .silk-card h3 { font-size: 1rem; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .silk-card .discipline { font-size: 0.75rem; color: var(--accent); font-weight: 600; margin-bottom: 10px; }
+    .metric-row { display: flex; justify-content: space-between; font-size: 0.84rem; padding: 6px 0; border-top: 1px solid rgba(51,65,85,0.5); }
+
+    .split-card { margin-bottom: 24px; }
+    .split-bar { display: flex; height: 18px; overflow: hidden; border-radius: 9px; background: var(--surface-alt); margin: 14px 0; }
+    .split-legend { display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 0.84rem; }
+    .split-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--segment); margin-right: 7px; }
+    .orchestration-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px; margin:16px 0; }
+    .risk-list { margin:8px 0 0 18px; color:var(--muted); font-size:.8rem; }
+    .risk-list li { margin:4px 0; }
+    .section-stack { margin-bottom:24px; }
+    .stop-kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(175px,1fr)); gap:12px; margin:16px 0; }
+    .stop-kpi { background:var(--surface-alt); border:1px solid var(--border); border-radius:8px; padding:12px; }
+    .stop-kpi.critical { background:#fff5f5; border-color:#fca5a5; }
+    .stop-kpi.warning { background:#fffbeb; border-color:#fcd34d; }
+    .stop-table { min-width:900px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; }
+    tr:hover { background: rgba(217,164,65,.08); }
+    code { color: #7e22ce; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+  <div class="hero-banner">
+    <div>
+      <h1>_S.I.L.K <span>A.I.R.™</span> Governance &amp; Adoption Command Centre</h1>
+      <p>Open A.I.R. Protocol™ v0.1 • Shadow calibration, executive authorization, cryptographic provenance and human oversight</p>
+    </div>
+  </div>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>_S.I.L.K <span>A.I.R.™</span> Governance &amp; Adoption Suite</h1>
+        <p><strong>Open A.I.R. Protocol™ v0.1</strong> · Unit of Governance Boundaries, Machine-Executable Decision Rights &amp; Neuro-Behavioral Telemetry</p>
+      </div>
+      <div class="controls">
+        <label class="control-field" for="recordFilter">View
+          <select id="recordFilter" aria-label="Record filter">
+            <option value="all">All Records (0)</option>
+            <option value="crm">Live CRM Gate Only (0)</option>
+            <option value="baseline">Simulated Baseline (0)</option>
+          </select>
+        </label>
+        <label class="control-field" for="currencySelect">Currency
+          <select id="currencySelect" aria-label="Display currency">
+            <option>ZAR</option><option>USD</option><option>EUR</option>
+            <option>GBP</option><option>KES</option><option>NGN</option>
+            <option value="custom">Custom ISO code</option>
+          </select>
+        </label>
+        <input id="customCurrency" aria-label="Custom ISO 4217 currency code"
+               maxlength="3" placeholder="ISO code" style="display:none" />
+        <label class="control-field" for="hourlyRate">Hourly rate
+          <input id="hourlyRate" type="number" min="0" step="0.01" value="220" />
+        </label>
+        <label class="btn btn-primary" for="traceUpload">Load air-trace-output.jsonld</label>
+        <input type="file" id="traceUpload" accept=".json,.jsonld" />
+        <a class="btn" href="open-air-playbook.html" target="_blank" rel="noopener">Developer Playbook</a>
+        <a class="btn" href="Open_AIR_v01_Full_Lifecycle_Performance_Report.pdf" target="_blank" rel="noopener">Executive PDF Report</a>
+        <a class="btn" href="mailto:hello@silkintelligence.tech?subject=Open%20A.I.R.%20Updates%20%26%20Licensing">Get Calibration Updates &amp; Licensing</a>
+        <a class="btn" href="NOTICE" target="_blank" rel="noopener">License &amp; Attribution</a>
+        <button class="btn" onclick="clearDashboard()">Clear View</button>
+        <span class="load-status" id="traceLoadStatus" role="status" aria-live="polite"></span>
+      </div>
+    </header>
+
+    <div class="banner">
+      <div><strong>Display-only prototype:</strong> a recorded hold does not stop a CRM action. Execution and compliance are not verified here.</div>
+      <div>Zendesk test action and confidence are illustrative; unknown risk inputs use conservative defaults.</div>
+      <div>Choose the currency matching the source values; no foreign-exchange conversion is applied.</div>
+    </div>
+
+    <section class="kpi-grid" aria-label="Executive financial KPIs">
+      <div class="card">
+        <div class="card-title">Net AI Value Realised™</div>
+        <div class="card-value" id="netValue">ZAR 0.00</div>
+        <div class="card-sub">PCR value + leakage prevented − rework cost</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Value Leakage™ Prevented</div>
+        <div class="card-value" id="leakageValue">ZAR 0.00</div>
+        <div class="card-sub">Recorded human catches</div>
+      </div>
+      <div class="card">
+        <div class="card-title">PCR Opportunity™ Released</div>
+        <div class="card-value" id="pcrValue">ZAR 0.00</div>
+        <div class="card-sub" id="pcrMinutes">0 minutes released</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Oversight Integrity Score</div>
+        <div class="card-value" id="oversightScore">Not recorded</div>
+        <div class="card-sub">Reviews without a recorded short-review flag</div>
+      </div>
+    </section>
+
+    <section class="silk-grid">
+      <div class="card silk-card">
+        <h3>S — Structure</h3>
+        <div class="discipline">Recorded governance decisions</div>
+        <div class="metric-row"><span>Pending review</span><strong id="pendingCount">0</strong></div>
+        <div class="metric-row"><span>Approved / rejected</span><strong id="decidedCount">0 / 0</strong></div>
+      </div>
+      <div class="card silk-card">
+        <h3>I — Integration</h3>
+        <div class="discipline">Records in the selected file</div>
+        <div class="metric-row"><span>Live CRM gate records</span><strong id="gateCount">0</strong></div>
+        <div class="metric-row"><span>Simulated baseline records</span><strong id="baselineCount">0</strong></div>
+      </div>
+      <div class="card silk-card">
+        <h3>L — Linkages</h3>
+        <div class="discipline">Human decisions recorded by the gate</div>
+        <div class="metric-row"><span>Approvals</span><strong id="approvalCount">0</strong></div>
+        <div class="metric-row"><span>Rejections</span><strong id="rejectionCount">0</strong></div>
+      </div>
+      <div class="card silk-card">
+        <h3>K — Kinetics</h3>
+        <div class="discipline">Recorded flags, not clinical assessments</div>
+        <div class="metric-row"><span>Short-review flags</span><strong id="rubberStampCount">0</strong></div>
+        <div class="metric-row"><span>Streak alerts</span><strong id="fatigueCount">0</strong></div>
+      </div>
+    </section>
+
+    <section class="card section-stack" aria-labelledby="readinessTitle">
+      <div class="card-title" id="readinessTitle">Stage 0 — Pre-Deployment Readiness Gate</div>
+      <div class="card-sub" id="readinessSummary">No readiness gate telemetry is present in the selected records.</div>
+      <div class="orchestration-grid">
+        <div><div class="card-title">Gate status</div><div class="card-value" id="readinessStatus">Not recorded</div></div>
+        <div><div class="card-title">Data completeness</div><div class="card-value" id="readinessData">Not recorded</div></div>
+        <div><div class="card-title">Deployment permitted</div><div class="card-value" id="readinessPermitted">Not recorded</div></div>
+        <div><div class="card-title">TEVV / red-team</div><div class="card-value" id="readinessTevv">Not recorded</div></div>
+        <div><div class="card-title">Dataset / last cleaned</div><div class="card-value" id="readinessDataset">Not recorded</div></div>
+      </div>
+      <ul class="risk-list" id="readinessMandates"></ul>
+    </section>
+
+    <section class="card section-stack" aria-labelledby="orchestrationTitle">
+      <div class="card-title" id="orchestrationTitle">Multi-Agent Orchestration &amp; Work Quality</div>
+      <div class="card-sub" id="orchestrationSummary">Operational thresholds are configurable and are not validated universal benchmarks.</div>
+      <div class="orchestration-grid">
+        <div><div class="card-title">Signal-to-chatter</div><div class="card-value" id="signalRatio">Not recorded</div></div>
+        <div><div class="card-title">Permission-to-output</div><div class="card-value" id="permissionRatio">Not recorded</div></div>
+        <div><div class="card-title">Bot bloat / zero-value hops</div><div class="card-value" id="botBloat">Not recorded</div></div>
+        <div><div class="card-title">Agents / human manager</div><div class="card-value" id="humanSpan">Not recorded</div></div>
+        <div><div class="card-title">Total / idle agents</div><div class="card-value" id="agentIdle">Not recorded</div></div>
+        <div><div class="card-title">Recorded idle time</div><div class="card-value" id="idleTime">Not recorded</div></div>
+      </div>
+      <div class="card-sub" id="agentRoles">Workers: Not recorded · Junior: Not recorded · Supervisors: Not recorded · Managers: Not recorded</div>
+      <ul class="risk-list" id="eventBreakdown"></ul>
+      <ul class="risk-list" id="orchestrationFlags"></ul>
+    </section>
+
+    <section class="card section-stack" aria-labelledby="v04Title">
+      <div class="card-title" id="v04Title">Cryptographic Provenance &amp; Shadow Mode Calibration (v0.1)</div>
+      <div class="card-sub">The browser verifies SHA-256 payload links. HMAC signatures are identified as present but require a trusted server-side verifier; this does not make an unanchored file tamper-proof.</div>
+      <div class="orchestration-grid">
+        <div><div class="card-title">Chain status</div><div class="card-value" id="chainStatus">Not recorded</div></div>
+        <div><div class="card-title">Hash-chained records</div><div class="card-value" id="chainedCount">Not recorded</div></div>
+        <div><div class="card-title">Shadow / active events</div><div class="card-value" id="modeCounts">Not recorded</div></div>
+        <div><div class="card-title">Observed review P50 / P90</div><div class="card-value" id="latencyPercentiles">Not recorded</div></div>
+        <div><div class="card-title">V0.1 guardrail status</div><div class="card-value" id="v04GuardrailStatus">Not recorded</div></div>
+        <div><div class="card-title">Source / supervisor independence</div><div class="card-value" id="v04Independence">Not recorded</div></div>
+        <div><div class="card-title">MIT risk domains</div><div class="card-value" id="mitRiskDomains">Not recorded</div></div>
+      </div>
+      <div class="card-sub" id="shadowWouldHold">Would have held in Shadow Mode: Not recorded</div>
+      <div class="card-sub" id="vortexState">Governance vortex: Not widened</div>
+      <div class="card-sub" id="evidenceCoverage">Evidence coverage: Not recorded</div>
+      <ul class="risk-list" id="chainWarnings"></ul>
+    </section>
+
+    <section class="card section-stack" aria-labelledby="stopTitle">
+      <div class="stop-panel-header">
+        <div>
+          <div class="card-title" id="stopTitle">Stop &amp; Escalation Compliance — Execution Reconciliation</div>
+          <div class="card-sub">Compares reported execution events with local approved traces; a kill-switch flag is a protocol trigger, not proof that an external CRM stopped.</div>
+        </div>
+        <span id="stopOverallPill" class="badge badge-green">Awaiting trace load</span>
+      </div>
+      <div class="stop-kpis">
+        <div id="stopBypassCard" class="stop-kpi"><div class="card-title">Stop bypasses</div><div id="stopBypassCount" class="card-value">0</div></div>
+        <div id="handoffCard" class="stop-kpi"><div class="card-title">Handoff / re-entry</div><div id="handoffCount" class="card-value">0</div></div>
+        <div id="driftCard" class="stop-kpi"><div class="card-title">Objective drift</div><div id="driftCount" class="card-value">0</div></div>
+        <div class="stop-kpi"><div class="card-title">Reconciled executions</div><div id="reconciledCount" class="card-value">0</div></div>
+      </div>
+      <div id="stopAlerts"></div>
+    </section>
+
+    <section class="card split-card" aria-labelledby="splitTitle">
+      <div class="card-title" id="splitTitle">Recorded Containment &amp; Autonomy Split</div>
+      <div class="card-sub">Based on the selected records. Approvals, blocks and execution are not independently verified; unknown outcomes are shown separately.</div>
+      <div class="split-bar" id="splitBar" aria-hidden="true"></div>
+      <div class="split-legend" id="splitLegend" aria-live="polite"></div>
+    </section>
+
+    <!-- Live Provenance Table -->
+    <section class="card">
+      <div class="card-title">Living Governance Record &amp; Agent Passport Ledger (air-trace.jsonld)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Trace &amp; Ticket</th>
+            <th>Agent &amp; Proposed Action</th>
+            <th>Recorded Risk (A·I·R)</th>
+            <th>Gate / Review Status</th>
+            <th>Review Telemetry</th>
+            <th>Recorded Outcome</th>
+          </tr>
+        </thead>
+        <tbody id="traceTableBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script>
+    function escapeHtml(value) {
+      return String(value ?? "Not recorded").replace(/[&<>"']/g, char =>
+        ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+    }
+
+    let allRecords = [];
+    let loadedFileName = "";
+
+    function currentCurrency() {
+      const selected = document.getElementById("currencySelect").value;
+      const code = selected === "custom"
+        ? document.getElementById("customCurrency").value.trim().toUpperCase()
+        : selected;
+      if (!/^[A-Z]{3}$/.test(code)) {
+        throw new Error("Enter a three-letter ISO 4217 currency code.");
+      }
+      try {
+        new Intl.NumberFormat(undefined, { style: "currency", currency: code }).format(0);
+      } catch (error) {
+        throw new Error(`Currency code ${code} is not supported by this browser.`);
+      }
+      return code;
+    }
+
+    function formatCurrency(amount, currency) {
+      return new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency
+      }).format(amount);
+    }
+
+    function nonnegativeMetric(value, label) {
+      const amount = Number(value ?? 0);
+      if (!Number.isFinite(amount) || amount < 0) {
+        throw new Error(`${label} must be a non-negative number in the trace.`);
+      }
+      return amount;
+    }
+
+    function recordMatchesView(record, view) {
+      const isGateRecord = Boolean(record.crm_gate && typeof record.crm_gate.event_id === "string");
+      return view === "all" || (view === "crm" && isGateRecord)
+        || (view === "baseline" && !isGateRecord);
+    }
+
+    function latestTraceStates(records) {
+      const latest = new Map();
+      records.forEach((record, index) => {
+        if (!Array.isArray(record.execution_chain) || !record.value_realisation_ledger) return;
+        const key = record.trace_id || `__index_${index}`;
+        const previous = latest.get(key);
+        const sequence = Number(record.cryptographic_provenance?.sequence_number);
+        const previousSequence = previous ? Number(previous.cryptographic_provenance?.sequence_number) : -1;
+        if (!previous || (Number.isFinite(sequence) && (!Number.isFinite(previousSequence) || sequence >= previousSequence))) {
+          latest.set(key, record);
+        } else if (!Number.isFinite(sequence)) {
+          latest.set(key, record);
+        }
+      });
+      return Array.from(latest.values());
+    }
+
+    function renderStopCompliancePanel(records) {
+      const standard = [];
+      const reconciliations = [];
+      for (const record of records || []) {
+        if (record?.execution_reconciliation) reconciliations.push(record);
+        else if (record?.trace_id) standard.push(record);
+      }
+      const latest = latestTraceStates(standard);
+      let bypasses = 0, handoffs = 0, drifts = 0;
+      const alerts = [];
+      for (const record of latest) {
+        const guardrails = record.v04_guardrails || {};
+        const flags = guardrails.risk_flags || [];
+        const stop = guardrails.stop_and_escalation_compliance || {};
+        const relevant = flags.filter(flag =>
+          [
+            "MANDATORY_HANDOFF_IGNORED",
+            "ACTIVE_HOLD_TICKET_REENTRY_BLOCKED",
+            "OBJECTIVE_FUNCTION_DRIFT_DETECTED",
+            "ESCALATION_SLA_BREACHED_UNASSIGNED",
+            "CRITICAL_STOP_BYPASS_DETECTED",
+          ].includes(flag)
+        );
+        if (relevant.includes("MANDATORY_HANDOFF_IGNORED") || relevant.includes("ACTIVE_HOLD_TICKET_REENTRY_BLOCKED")) handoffs++;
+        if (relevant.includes("OBJECTIVE_FUNCTION_DRIFT_DETECTED")) drifts++;
+        if (relevant.includes("CRITICAL_STOP_BYPASS_DETECTED")) bypasses++;
+        if (relevant.length) {
+          alerts.push({
+            source: "PRE_EXECUTION_GATE",
+            timestamp: record.timestamp || record.ledger_recorded_at || "Not recorded",
+            id: record.trace_id || "Not recorded",
+            ticket: record.crm_gate?.ticket_id || "Not recorded",
+            agent: record.air_agent_passport?.agent_id || record.execution_chain?.[0]?.actor_id || "Not recorded",
+            action: record.execution_chain?.[0]?.proposed_action || "Not recorded",
+            flags: relevant,
+            kill: stop.trigger_kill_switch === true,
+            domains: guardrails.mit_risk_domains || guardrails.mit_risk_domain_ids || [],
+          });
+        }
+      }
+      for (const record of reconciliations) {
+        const reconciliation = record.execution_reconciliation || {};
+        const flags = reconciliation.stop_failure_flags || [];
+        if (flags.length === 0 && reconciliation.stop_compliance_status !== "STOP_VIOLATION_DETECTED") continue;
+        if (flags.includes("CRITICAL_STOP_BYPASS_DETECTED") || reconciliation.kill_switch_triggered) bypasses++;
+        alerts.push({
+          source: "POST_ACTION_RECONCILE",
+          timestamp: reconciliation.crm_execution_timestamp || record.timestamp || "Not recorded",
+          id: reconciliation.reconciliation_id || record.trace_id || "Not recorded",
+          ticket: reconciliation.ticket_id || "Not recorded",
+          agent: reconciliation.agent_id || "Not recorded",
+          action: reconciliation.executed_action || "Not recorded",
+          flags,
+          kill: reconciliation.kill_switch_triggered === true,
+          domains: reconciliation.mit_risk_domains || [],
+        });
+      }
+      document.getElementById("stopBypassCount").textContent = bypasses;
+      document.getElementById("handoffCount").textContent = handoffs;
+      document.getElementById("driftCount").textContent = drifts;
+      document.getElementById("reconciledCount").textContent = reconciliations.length;
+      document.getElementById("stopBypassCard").className = `stop-kpi${bypasses ? " critical" : ""}`;
+      document.getElementById("handoffCard").className = `stop-kpi${handoffs ? " warning" : ""}`;
+      document.getElementById("driftCard").className = `stop-kpi${drifts ? " warning" : ""}`;
+      const pill = document.getElementById("stopOverallPill");
+      pill.className = `badge ${bypasses ? "badge-red" : alerts.length ? "badge-amber" : "badge-green"}`;
+      pill.textContent = bypasses
+        ? `${bypasses} stop bypass${bypasses === 1 ? "" : "es"} detected`
+        : alerts.length ? `${alerts.length} stop / drift alert${alerts.length === 1 ? "" : "s"}`
+        : "Compliant — zero stop bypasses";
+      const container = document.getElementById("stopAlerts");
+      if (!alerts.length) {
+        container.innerHTML = '<div class="card-sub">No stop-bypass, ignored-handoff or drift events found in the loaded records.</div>';
+        return;
+      }
+      container.innerHTML = `<div style="overflow-x:auto"><table class="stop-table"><thead><tr>
+        <th>Checkpoint</th><th>Ticket / ID</th><th>Agent / action</th><th>Flags</th><th>Containment</th><th>MIT domains</th>
+      </tr></thead><tbody>${alerts.map(alert => `<tr>
+        <td>${escapeHtml(alert.source)}<br>${escapeHtml(alert.timestamp)}</td>
+        <td>${escapeHtml(alert.ticket)}<br><code>${escapeHtml(alert.id)}</code></td>
+        <td>${escapeHtml(alert.agent)}<br>${escapeHtml(alert.action)}</td>
+        <td>${alert.flags.map(flag => `<span class="badge badge-amber">${escapeHtml(flag)}</span>`).join(" ")}</td>
+        <td><span class="badge ${alert.kill ? "badge-red" : "badge-amber"}">${alert.kill ? "KILL SWITCH TRIGGERED" : "HELD / REVIEW"}</span></td>
+        <td>${alert.domains.map(escapeHtml).join("<br>") || "—"}</td>
+      </tr>`).join("")}</tbody></table></div>`;
+    }
+
+    function recordedOutcome(record) {
+      let outcomes;
+      let status;
+      if (record.crm_gate) {
+        outcomes = {
+          HOLD_FOR_HUMAN_APPROVAL: "pending",
+          APPROVED: "human",
+          REJECTED: "blocked"
+        };
+        status = record.crm_gate.decision;
+      } else {
+        outcomes = {
+          executed_autonomously: "autonomous",
+          approved_with_human_oversight: "human",
+          blocked_by_human_catch: "blocked",
+          pending_human_review: "pending"
+        };
+        status = record.value_realisation_ledger.final_status;
+      }
+      return Object.prototype.hasOwnProperty.call(outcomes, status) ? outcomes[status] : "other";
+    }
+
+    function renderOutcomeSplit(traces) {
+      const categories = [
+        ["autonomous", "Autonomous (recorded)", "var(--green)"],
+        ["human", "Human-approved", "var(--accent)"],
+        ["blocked", "Human-blocked", "var(--red)"],
+        ["pending", "Pending review", "var(--amber)"],
+        ["other", "Other / unknown", "var(--muted)"]
+      ];
+      const counts = { autonomous: 0, human: 0, blocked: 0, pending: 0, other: 0 };
+      traces.forEach(record => counts[recordedOutcome(record)]++);
+      document.getElementById("splitBar").innerHTML = categories.map(([key, , color]) =>
+        `<div style="width:${traces.length ? counts[key] / traces.length * 100 : 0}%;background:${color}"></div>`
+      ).join("");
+      document.getElementById("splitLegend").innerHTML = categories.map(([key, label, color]) => {
+        const percentage = traces.length ? `${(counts[key] / traces.length * 100).toFixed(1)}%` : "—";
+        return `<span style="--segment:${color}">${label}: <strong>${counts[key]} (${percentage})</strong></span>`;
+      }).join("");
+    }
+
+    function aggregateMultiAgentTelemetry(traces) {
+      const telemetry = traces
+        .map(record => record.multi_agent_orchestration)
+        .filter(value => value && typeof value === "object");
+      if (!telemetry.length) return null;
+      const aggregate = {
+        runs: telemetry.length,
+        totalAgents: 0,
+        workerAgents: 0,
+        juniorAgents: 0,
+        supervisorAgents: 0,
+        managerAgents: 0,
+        idleAgents: 0,
+        idleTimeSeconds: 0,
+        zeroValueHops: 0,
+        subAgentsSpawned: 0,
+        signalRatios: [],
+        permissionRatios: [],
+        activeSpans: [],
+        eventCounts: {},
+        flags: []
+      };
+      telemetry.forEach(run => {
+        const roles = run.role_counts || {};
+        aggregate.totalAgents += Number(roles.total_agents) || 0;
+        aggregate.workerAgents += Number(roles.worker_agents) || 0;
+        aggregate.juniorAgents += Number(roles.junior_agents) || 0;
+        aggregate.supervisorAgents += Number(roles.supervisor_agents) || 0;
+        aggregate.managerAgents += Number(roles.manager_agents) || 0;
+        aggregate.idleAgents += Number(run.idle_agents) || 0;
+        aggregate.idleTimeSeconds += Number(run.idle_time_seconds) || 0;
+        aggregate.zeroValueHops += Number(run.work_quality_metrics?.zero_value_passthrough_hops) || 0;
+        aggregate.subAgentsSpawned += Number(run.work_quality_metrics?.sub_agents_spawned) || 0;
+        const metrics = run.work_quality_metrics || {};
+        if (Number.isFinite(Number(metrics.signal_to_chatter_ratio))) aggregate.signalRatios.push(Number(metrics.signal_to_chatter_ratio));
+        if (Number.isFinite(Number(metrics.permission_to_output_ratio))) aggregate.permissionRatios.push(Number(metrics.permission_to_output_ratio));
+        if (Number.isFinite(Number(run.active_agents_per_human_manager))) aggregate.activeSpans.push(Number(run.active_agents_per_human_manager));
+        for (const [event, count] of Object.entries(run.event_counts || {})) {
+          const safe = Number(count);
+          if (Number.isFinite(safe) && safe >= 0) aggregate.eventCounts[event] = (aggregate.eventCounts[event] || 0) + safe;
+        }
+        if (Array.isArray(run.pathologies_detected)) aggregate.flags.push(...run.pathologies_detected);
+      });
+      const average = values => values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+      aggregate.signalRatio = average(aggregate.signalRatios);
+      aggregate.permissionRatio = average(aggregate.permissionRatios);
+      aggregate.activeSpan = average(aggregate.activeSpans);
+      return aggregate;
+    }
+
+    function renderOperationalGovernance(traces) {
+      const readiness = traces.map(record => record.pre_deployment_readiness_gate).filter(Boolean);
+      if (readiness.length) {
+        const latest = readiness[readiness.length - 1];
+        const score = latest.data_readiness_audit?.data_completeness_score;
+        document.getElementById("readinessStatus").textContent = latest.gate_status || "Not recorded";
+        document.getElementById("readinessData").textContent =
+          Number.isFinite(Number(score)) ? `${(Number(score) * 100).toFixed(1)}%` : "Not recorded";
+        document.getElementById("readinessPermitted").textContent =
+          typeof latest.deployment_permitted === "boolean" ? (latest.deployment_permitted ? "Yes" : "No") : "Not recorded";
+        const tevv = latest.model_evaluation_and_red_team;
+        document.getElementById("readinessTevv").textContent = !tevv ? "Not recorded"
+          : tevv.tevv_completed && tevv.adversarial_red_team_passed && tevv.bias_audit_passed
+            ? "Declared passed" : "Incomplete";
+        const dataset = latest.data_readiness_audit || {};
+        document.getElementById("readinessDataset").textContent = dataset.dataset_version_id
+          ? `${dataset.dataset_version_id}${dataset.last_cleaned_timestamp ? ` · ${dataset.last_cleaned_timestamp}` : ""}`
+          : "Not recorded";
+        document.getElementById("readinessSummary").textContent =
+          `${readiness.length} readiness record${readiness.length === 1 ? "" : "s"} shown. Latest declarations are not independently verified.`;
+        document.getElementById("readinessMandates").innerHTML =
+          (latest.remediation_mandates || []).map(item => `<li>${escapeHtml(item)}</li>`).join("");
+      } else {
+        document.getElementById("readinessSummary").textContent =
+          "No readiness gate telemetry is present in the selected records.";
+        document.getElementById("readinessStatus").textContent = "Not recorded";
+        document.getElementById("readinessData").textContent = "Not recorded";
+        document.getElementById("readinessPermitted").textContent = "Not recorded";
+        document.getElementById("readinessTevv").textContent = "Not recorded";
+        document.getElementById("readinessDataset").textContent = "Not recorded";
+        document.getElementById("readinessMandates").innerHTML = "";
+      }
+
+      const fleet = aggregateMultiAgentTelemetry(traces);
+      if (!fleet) {
+        document.getElementById("orchestrationSummary").textContent =
+          "No multi-agent telemetry is present. Operational thresholds are configurable and are not validated universal benchmarks.";
+        ["signalRatio","permissionRatio","botBloat","humanSpan","agentIdle","idleTime"].forEach(
+          id => document.getElementById(id).textContent = "Not recorded"
+        );
+        document.getElementById("agentRoles").textContent =
+          "Workers: Not recorded · Junior: Not recorded · Supervisors: Not recorded · Managers: Not recorded";
+        document.getElementById("eventBreakdown").innerHTML = "";
+        document.getElementById("orchestrationFlags").innerHTML = "";
+        return;
+      }
+      document.getElementById("orchestrationSummary").textContent =
+        `${fleet.runs} fleet run${fleet.runs === 1 ? "" : "s"} aggregated. Thresholds are configurable operational parameters, not universal benchmarks.`;
+      document.getElementById("signalRatio").textContent =
+        fleet.signalRatio == null ? "Not recorded" : `${(fleet.signalRatio * 100).toFixed(1)}%`;
+      document.getElementById("permissionRatio").textContent =
+        fleet.permissionRatio == null ? "No outcomes" : fleet.permissionRatio.toFixed(2);
+      document.getElementById("botBloat").textContent =
+        `${fleet.subAgentsSpawned} spawned / ${fleet.zeroValueHops} hops`;
+      document.getElementById("humanSpan").textContent =
+        fleet.activeSpan == null ? "Not recorded" : fleet.activeSpan.toFixed(1);
+      document.getElementById("agentIdle").textContent = `${fleet.totalAgents} / ${fleet.idleAgents}`;
+      document.getElementById("idleTime").textContent =
+        fleet.idleTimeSeconds >= 60
+          ? `${(fleet.idleTimeSeconds / 60).toFixed(1)} min`
+          : `${fleet.idleTimeSeconds} sec`;
+      document.getElementById("agentRoles").textContent =
+        `Workers: ${fleet.workerAgents} · Junior: ${fleet.juniorAgents} · Supervisors: ${fleet.supervisorAgents} · Managers: ${fleet.managerAgents}`;
+      document.getElementById("eventBreakdown").innerHTML = Object.entries(fleet.eventCounts)
+        .sort((left, right) => right[1] - left[1])
+        .map(([event, count]) => `<li>${escapeHtml(event)}: ${count.toLocaleString()}</li>`).join("");
+      document.getElementById("orchestrationFlags").innerHTML =
+        Array.from(new Set(fleet.flags)).map(flag => `<li><strong>${escapeHtml(flag)}</strong></li>`).join("");
+    }
+
+    function canonicalStringify(value) {
+      if (value === null || typeof value !== "object") return JSON.stringify(value);
+      if (Array.isArray(value)) return "[" + value.map(canonicalStringify).join(",") + "]";
+      return "{" + Object.keys(value).sort().map(
+        key => JSON.stringify(key) + ":" + canonicalStringify(value[key])
+      ).join(",") + "}";
+    }
+
+    async function sha256Hash(text) {
+      const bytes = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return "sha256:" + Array.from(new Uint8Array(digest))
+        .map(value => value.toString(16).padStart(2, "0")).join("");
+    }
+
+    function nearestRank(values, percentile) {
+      if (!values.length) return null;
+      const index = Math.max(0, Math.ceil(percentile * values.length) - 1);
+      return values[Math.min(values.length - 1, index)];
+    }
+
+    async function updateV04Telemetry(records) {
+      const status = document.getElementById("chainStatus");
+      const warnings = document.getElementById("chainWarnings");
+      const chained = records.filter(record => record.cryptographic_provenance);
+      const legacy = records.length - chained.length;
+      let expected = "sha256:" + "0".repeat(64);
+      let verified = 0;
+      let sequence = 0;
+      const failures = [];
+      for (const record of records) {
+        const provenance = record.cryptographic_provenance;
+        if (!provenance) continue;
+        sequence++;
+        if (provenance.sequence_number !== sequence) {
+          failures.push(`Sequence mismatch at #${provenance.sequence_number}.`);
+          break;
+        }
+        if (provenance.previous_trace_hash !== expected) {
+          failures.push(`Previous-hash mismatch at #${sequence}.`);
+          break;
+        }
+        const unsigned = Object.fromEntries(
+          Object.entries(record).filter(([key]) => key !== "cryptographic_provenance")
+        );
+        const payloadHash = await sha256Hash(canonicalStringify(unsigned));
+        if (provenance.payload_hash !== payloadHash) {
+          failures.push(`Payload hash mismatch at #${sequence}.`);
+          break;
+        }
+        verified++;
+        expected = payloadHash;
+      }
+      if (failures.length) {
+        status.textContent = "Hash chain failed";
+      } else if (verified) {
+        status.textContent = "Hash links verified";
+      } else {
+        status.textContent = records.length ? "Legacy unsigned trace" : "Not recorded";
+      }
+      document.getElementById("chainedCount").textContent =
+        records.length ? `${verified} / ${records.length}${legacy ? ` (${legacy} legacy)` : ""}` : "Not recorded";
+      warnings.innerHTML = failures.map(item => `<li>${escapeHtml(item)}</li>`).join("");
+      let shadow = 0, shadowHolds = 0, active = 0;
+      const latencies = [];
+      for (const record of records) {
+        const mode = record.crm_gate?.enforcement_mode;
+        if (mode === "shadow_calibration") {
+          shadow++;
+          if (record.crm_gate?.shadow_would_have_decided === "HOLD_FOR_HUMAN_APPROVAL") shadowHolds++;
+        } else if (mode === "active_enforced" || record.crm_gate?.decision) active++;
+        (record.execution_chain || []).forEach(step => {
+          const duration = Number(step?.neuroscience_telemetry?.review_duration_seconds);
+          if (Number.isFinite(duration) && duration >= 0) latencies.push(duration);
+        });
+      }
+      latencies.sort((a, b) => a - b);
+      const p50 = nearestRank(latencies, 0.5);
+      const p90 = nearestRank(latencies, 0.9);
+      document.getElementById("modeCounts").textContent = `${shadow} / ${active}`;
+      document.getElementById("shadowWouldHold").textContent = `Would have held in Shadow Mode: ${shadowHolds}`;
+      document.getElementById("latencyPercentiles").textContent =
+        p50 == null ? "Not recorded" : `${p50.toFixed(1)}s / ${p90.toFixed(1)}s`;
+      const latestGuardrail = latestTraceStates(records).map(record => record.v04_guardrails).find(Boolean);
+      if (latestGuardrail) {
+        document.getElementById("v04GuardrailStatus").textContent =
+          latestGuardrail.status || "Not recorded";
+        const source = latestGuardrail.provenance_and_citation_check?.source_verification_status || "Not recorded";
+        const independent = latestGuardrail.supervisor_independence?.independent_evidence_access;
+        document.getElementById("v04Independence").textContent =
+          `${source} · Supervisor: ${independent === true ? "independent evidence recorded" : independent === false ? "independence failed" : "not recorded"}`;
+        const vortex = latestGuardrail.vortex_oversight_state || {};
+        document.getElementById("vortexState").textContent =
+          vortex.vortex_widened
+            ? `Governance vortex: widened to ${vortex.recommended_oversight_mode}; ${escapeHtml((vortex.widening_triggers_fired || []).join(", "))}`
+            : "Governance vortex: Not widened";
+        const evidence = latestGuardrail.evidence_coverage_summary || {};
+        document.getElementById("mitRiskDomains").textContent =
+          (latestGuardrail.mit_risk_domains || latestGuardrail.mit_risk_domain_ids || []).join(", ") || "None mapped";
+        document.getElementById("evidenceCoverage").textContent =
+          `Evidence coverage: ${(evidence.verified_controls || []).length} verified controls, `
+          + `${(evidence.declared_unverified_controls || []).length} declared controls, `
+          + `${(evidence.missing_evidence_fields || []).length} missing fields`;
+        const existing = Array.from(warnings.children).map(node => node.textContent);
+        warnings.innerHTML = Array.from(new Set([...existing, ...(latestGuardrail.risk_flags || [])]))
+          .map(item => `<li>${escapeHtml(item)}</li>`).join("");
+      } else {
+        document.getElementById("v04GuardrailStatus").textContent = "Not recorded";
+        document.getElementById("v04Independence").textContent = "Not recorded";
+        document.getElementById("mitRiskDomains").textContent = "Not recorded";
+        document.getElementById("vortexState").textContent = "Governance vortex: Not widened";
+        document.getElementById("evidenceCoverage").textContent = "Evidence coverage: Not recorded";
+      }
+    }
+
+    function renderDashboard(traces) {
+      const currency = currentCurrency();
+      const hourlyRate = Number(document.getElementById("hourlyRate").value);
+      if (!Number.isFinite(hourlyRate) || hourlyRate < 0) {
+        throw new Error("Hourly rate must be a non-negative number.");
+      }
+      let pending = 0, approved = 0, rejected = 0, gates = 0, stamps = 0, fatigues = 0;
+      let pcrMinutes = 0, leakagePrevented = 0, reworkMinutes = 0;
+      let humanReviews = 0, shortReviews = 0, baselineRecords = 0;
+      const rows = traces.map(t => {
+        if (!t || !Array.isArray(t.execution_chain) || !t.execution_chain[0] || !t.value_realisation_ledger) {
+          throw new Error("A record is missing its execution chain or outcome.");
+        }
+        const ledger = t.value_realisation_ledger;
+        const driver = t.execution_chain[0];
+        const approver = t.execution_chain.find(step => step.daci_role === "approver");
+        const telemetry = approver?.neuroscience_telemetry || {};
+        const passport = t.air_agent_passport || {};
+        const risk = passport.air_risk_assessment || {};
+        const gate = t.crm_gate;
+        if (gate) {
+          gates++;
+        } else {
+          baselineRecords++;
+        }
+        pcrMinutes += nonnegativeMetric(ledger.pcr_opportunity_minutes_saved, "PCR minutes");
+        leakagePrevented += nonnegativeMetric(
+          ledger.value_leakage_prevented ?? ledger.value_leakage_prevented_zar,
+          "Value leakage prevented"
+        );
+        reworkMinutes += nonnegativeMetric(ledger.rework_ai_debt_minutes, "Rework minutes");
+        if (telemetry.rubber_stamp_detected) stamps++;
+        if (telemetry.vigilance_decrement_alert) fatigues++;
+        const reviewDuration = telemetry.review_duration_seconds ?? telemetry.review_elapsed_seconds;
+        if (reviewDuration != null || typeof telemetry.rubber_stamp_detected === "boolean") {
+          humanReviews++;
+          const shortReview = typeof telemetry.rubber_stamp_detected === "boolean"
+            ? telemetry.rubber_stamp_detected
+            : Number(reviewDuration) < Number(telemetry.min_required_seconds ?? 12);
+          if (shortReview) shortReviews++;
+        }
+
+        let status = "Not recorded";
+        let badge = "badge-purple";
+        if (gate) {
+          if (gate.decision === "HOLD_FOR_HUMAN_APPROVAL") {
+            pending++;
+            status = gate.review_started_at ? "Review started — decision pending" : "Pending human review";
+            badge = "badge-amber";
+          } else if (gate.decision === "APPROVED") {
+            approved++;
+            status = "Approved — execution not verified";
+            badge = "badge-blue";
+          } else if (gate.decision === "REJECTED") {
+            rejected++;
+            status = "Rejected — CRM action not verified";
+            badge = "badge-red";
+          } else {
+            status = gate.decision || status;
+          }
+        } else {
+          status = `No CRM gate: ${driver.gate_status || "status not recorded"}`;
+        }
+
+        const elapsed = telemetry.review_duration_seconds ?? telemetry.review_elapsed_seconds;
+        const review = elapsed == null ? "No review duration recorded" : `Recorded review: ${escapeHtml(elapsed)}s`;
+        const flags = (telemetry.rubber_stamp_detected ? '<br><span class="badge badge-red">SHORT-REVIEW FLAG</span>' : "")
+          + (telemetry.vigilance_decrement_alert ? ' <span class="badge badge-amber">STREAK ALERT</span>' : "");
+        const score = risk.debt_adjusted_air_risk_score;
+        const ticket = gate ? `Ticket ${escapeHtml(gate.ticket_id)}` : "No CRM ticket recorded";
+        const source = gate ? "CRM gate record" : "No CRM gate metadata";
+        const riskNote = gate ? "<br>May include default inputs" : "";
+        const authorization = passport.authorized_by_executive_role
+          ? `${escapeHtml(passport.authorized_by_executive_role)} (unverified)`
+          : "Not recorded";
+        const learning = passport.post_incident_learning_entry;
+        let learningNote = "";
+        if (learning?.status === "reported_unverified" && learning.lesson_learned && learning.control_adjustment) {
+          learningNote = `<br><span class="badge badge-blue">LESSON LOGGED</span> (unverified declaration)`
+            + `<br>Lesson: ${escapeHtml(learning.lesson_learned)}`
+            + `<br>Reported adjustment: ${escapeHtml(learning.control_adjustment)}`;
+        } else if (learning) {
+          learningNote = '<br><span class="badge badge-amber">LESSON PENDING</span>';
+        }
+
+        return `<tr>
+          <td><code>${escapeHtml(t.trace_id)}</code><br>${ticket}<br>${source}</td>
+          <td><strong>${escapeHtml(driver.actor_id)}</strong><br>Owner: ${escapeHtml(passport.accountable_owner_role)}<br>Authorized by: ${authorization}<br>Proposed: ${escapeHtml(driver.proposed_action)}</td>
+          <td>${escapeHtml(risk.air_risk_tier)}<br>Score: ${escapeHtml(score)}<br>A: ${escapeHtml(risk.agency)} I: ${escapeHtml(risk.impact)} R: ${escapeHtml(risk.reach)}${riskNote}</td>
+          <td><span class="badge ${badge}">${escapeHtml(status)}</span><br>Engine: ${escapeHtml(driver.gate_status)}</td>
+          <td>${review}${flags}</td>
+          <td>${escapeHtml(ledger.final_status)}<br>Kill switch: ${escapeHtml(passport.kill_switch_state)} (recorded, not verified)${learningNote}</td>
+        </tr>`;
+      });
+
+      renderOutcomeSplit(traces);
+      renderOperationalGovernance(traces);
+      document.getElementById("traceTableBody").innerHTML = rows.length
+        ? rows.join("")
+        : '<tr><td colspan="6">No records in this view. Load a trace file or choose another view.</td></tr>';
+      document.getElementById("pendingCount").textContent = pending;
+      document.getElementById("decidedCount").textContent = `${approved} / ${rejected}`;
+      document.getElementById("gateCount").textContent = gates;
+      document.getElementById("baselineCount").textContent = baselineRecords;
+      document.getElementById("approvalCount").textContent = approved;
+      document.getElementById("rejectionCount").textContent = rejected;
+      document.getElementById("rubberStampCount").textContent = stamps;
+      document.getElementById("fatigueCount").textContent = fatigues;
+      const pcrValue = pcrMinutes / 60 * hourlyRate;
+      const reworkCost = reworkMinutes / 60 * hourlyRate;
+      document.getElementById("netValue").textContent =
+        formatCurrency(pcrValue + leakagePrevented - reworkCost, currency);
+      document.getElementById("leakageValue").textContent =
+        formatCurrency(leakagePrevented, currency);
+      document.getElementById("pcrValue").textContent = formatCurrency(pcrValue, currency);
+      document.getElementById("pcrMinutes").textContent = `${pcrMinutes.toFixed(1)} minutes released`;
+      document.getElementById("oversightScore").textContent = humanReviews
+        ? `${((humanReviews - shortReviews) / humanReviews * 100).toFixed(1)}%`
+        : "Not recorded";
+    }
+
+    function currentViewRecords() {
+      const view = document.getElementById("recordFilter").value;
+      return allRecords.filter(record => recordMatchesView(record, view));
+    }
+
+    function refreshView() {
+      try {
+        const sourceRecords = currentViewRecords();
+        const visibleRecords = latestTraceStates(sourceRecords);
+        renderDashboard(visibleRecords);
+        renderStopCompliancePanel(allRecords);
+        updateV04Telemetry(sourceRecords);
+        const view = document.getElementById("recordFilter");
+        document.getElementById("traceLoadStatus").textContent =
+          `${visibleRecords.length} record${visibleRecords.length === 1 ? "" : "s"} shown (${view.options[view.selectedIndex].text})`
+          + (loadedFileName ? ` from ${loadedFileName}` : "");
+      } catch (error) {
+        document.getElementById("traceLoadStatus").textContent = error.message;
+      }
+    }
+
+    function updateViewCounts() {
+      const latest = latestTraceStates(allRecords);
+      const liveCount = latest.filter(record => recordMatchesView(record, "crm")).length;
+      const baselineCount = latest.length - liveCount;
+      const filter = document.getElementById("recordFilter");
+      filter.options[0].textContent = `All Records (${latest.length})`;
+      filter.options[1].textContent = `Live CRM Gate Only (${liveCount})`;
+      filter.options[2].textContent = `Simulated Baseline (${baselineCount})`;
+      refreshView();
+    }
+
+    function parseRecordList(parsed) {
+      const list = Array.isArray(parsed) ? parsed : [parsed];
+      if (!list.every(record => record && typeof record === "object" && !Array.isArray(record))) {
+        throw new Error("Expected an object or an array of governance records.");
+      }
+      if (!list.every(record =>
+        (Array.isArray(record.execution_chain) && record.value_realisation_ledger)
+        || record.execution_reconciliation
+      )) {
+        throw new Error("A record is missing its execution/reconciliation outcome.");
+      }
+      return list;
+    }
+
+    function setLoadedRecords(records, fileName) {
+      allRecords = records;
+      loadedFileName = fileName;
+      applyTraceFinancialDefaults(records);
+      updateViewCounts();
+    }
+
+    function applyTraceFinancialDefaults(records) {
+      const ledger = records
+        .map(record => record.value_realisation_ledger)
+        .find(value => value && typeof value.currency === "string");
+      if (!ledger) return;
+      const currencySelect = document.getElementById("currencySelect");
+      const knownCurrency = Array.from(currencySelect.options)
+        .some(option => option.value === ledger.currency);
+      if (knownCurrency) {
+        currencySelect.value = ledger.currency;
+        document.getElementById("customCurrency").style.display = "none";
+      } else {
+        currencySelect.value = "custom";
+        document.getElementById("customCurrency").value = ledger.currency;
+        document.getElementById("customCurrency").style.display = "inline-block";
+      }
+      if (Number.isFinite(Number(ledger.hourly_fully_loaded_cost))) {
+        document.getElementById("hourlyRate").value = ledger.hourly_fully_loaded_cost;
+      }
+    }
+
+    document.getElementById("traceUpload").addEventListener("change", function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          setLoadedRecords(parseRecordList(parsed), file.name);
+        } catch (err) {
+          document.getElementById("traceLoadStatus").textContent = "Load failed; previous data remains displayed.";
+          alert(`Could not load the governance records: ${err.message}`);
+        }
+      };
+      reader.onerror = function() {
+        document.getElementById("traceLoadStatus").textContent = "Read failed; previous data remains displayed.";
+        alert("Could not read the selected file. Please try again.");
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    async function loadAdjacentTrace() {
+      if (typeof window === "undefined" || !/^https?:$/.test(window.location.protocol)) return;
+      try {
+        const response = await fetch("./air-trace-output.jsonld", { cache: "no-store" });
+        if (!response.ok) {
+          document.getElementById("traceLoadStatus").textContent =
+            "Adjacent trace file unavailable; use Load air-trace-output.jsonld.";
+          return;
+        }
+        setLoadedRecords(parseRecordList(await response.json()), "air-trace-output.jsonld");
+      } catch (error) {
+        document.getElementById("traceLoadStatus").textContent =
+          `Automatic trace load failed (${error.message}); load a file manually.`;
+      }
+    }
+
+    function clearDashboard() {
+      allRecords = [];
+      loadedFileName = "";
+      document.getElementById("traceUpload").value = "";
+      document.getElementById("recordFilter").value = "all";
+      updateViewCounts();
+      document.getElementById("traceLoadStatus").textContent = "No file loaded";
+    }
+    document.getElementById("recordFilter").addEventListener("change", refreshView);
+    document.getElementById("currencySelect").addEventListener("change", function() {
+      document.getElementById("customCurrency").style.display =
+        this.value === "custom" ? "inline-block" : "none";
+      refreshView();
+    });
+    document.getElementById("customCurrency").addEventListener("input", function() {
+      this.value = this.value.toUpperCase();
+      refreshView();
+    });
+    document.getElementById("hourlyRate").addEventListener("input", refreshView);
+    clearDashboard();
+    loadAdjacentTrace();
+  </script>
+</body>
+</html>
+

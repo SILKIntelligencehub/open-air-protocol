@@ -1,0 +1,30 @@
+OPEN A.I.R. PROTOCOL - ATTRIBUTION AND DUAL-LICENSING NOTICE
+
+Copyright (C) 2026 Buhle Rachel Miya-Mabaso.
+Originated by Buhle Rachel Miya-Mabaso and developed through S.I.L.K Intelligence (South Africa).
+
+Open-Source License:
+The protocol, specification, reference implementation, schemas, dashboards,
+playbooks, and related source materials in this repository are licensed under
+the GNU Affero General Public License version 3 or, at your option, any later
+version ("AGPL-3.0-or-later"). See the root LICENSE file for the complete text.
+
+Network Deployment Requirement:
+Modified versions deployed or made accessible over a network must make their
+Corresponding Source available under AGPL-3.0-or-later, as required by the
+applicable AGPL terms.
+
+Commercial / Enterprise License Option:
+Organizations seeking to integrate Open A.I.R. Protocol into proprietary or
+closed-source commercial offerings without AGPL-3.0 copyleft obligations may
+request an Apache License 2.0 or custom commercial license from S.I.L.K
+Intelligence. No Apache 2.0 rights are granted by this notice alone; they arise
+only under a separate written commercial agreement.
+
+Commercial licensing, certified audits, and enterprise integrations:
+insights@silkintelligence.tech
+
+The MIT AI Risk Repository taxonomy cross-walk is separately attributed to:
+Slattery et al., MIT AI Risk Repository, CC BY 4.0.
+That attribution does not change the license of Open A.I.R. or establish
+conformance with the referenced taxonomy.

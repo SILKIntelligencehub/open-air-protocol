@@ -1,0 +1,175 @@
+[
+  {
+    "@context": {
+      "@vocab": "https://open-air-protocol.org",
+      "popia": "https://popia.co.za",
+      "eu_ai_act": "https://artificialintelligenceact.eu"
+    },
+    "@type": "AirLivingGovernanceRecord",
+    "protocol_version": "0.1.0",
+    "trace_id": "zendesk-synthetic-001",
+    "timestamp": "2026-12-22T18:45:58.624569+00:00",
+    "air_agent_passport": {
+      "uog_id": "uog-zendesk-test",
+      "agent_id": "zendesk-demo",
+      "third_party_model_governance": {
+        "drift_assessment": "not_configured",
+        "model_drift_detected": null
+      },
+      "accountable_owner_role": "unassigned",
+      "authorized_by_executive_role": null,
+      "authorization_timestamp": null,
+      "authorization_assessment": "not_recorded",
+      "post_incident_learning_log": [],
+      "post_incident_learning_entry": null,
+      "kill_switch_state": "active",
+      "continuous_reassessment_downgraded": false,
+      "air_risk_assessment": {
+        "agency": 0.5,
+        "impact": 0.5,
+        "reach": 0.3,
+        "debt_adjusted_air_risk_score": 0.545,
+        "air_risk_tier": "TIER_2_MODERATE_RISK_SUPERVISED"
+      }
+    },
+    "organization_context": {
+      "org_id": "Test AI",
+      "industry": "BPO",
+      "geography": "South Africa"
+    },
+    "silk_diagnostic_baseline": {
+      "human_readiness_index": 0.619,
+      "ai_enterprise_debt_score": 0.732,
+      "debt_classification": "Severe Enterprise Debt",
+      "decision_debt": 0.7,
+      "governance_debt": 0.688,
+      "architecture_debt": 0.688,
+      "transformation_debt": 0.778,
+      "data_readiness_debt": 0.0,
+      "agentic_ai_debt": 0.583,
+      "value_realisation_debt": 0.844
+    },
+    "regulatory_compliance": {
+      "assessment": "not_assessed"
+    },
+    "execution_chain": [
+      {
+        "step": 1,
+        "daci_role": "driver",
+        "actor_type": "ai_agent",
+        "actor_id": "zendesk-demo",
+        "proposed_action": "categorize_test_ticket",
+        "requested_tool": "crm_read_only",
+        "model_confidence": 0.89,
+        "required_confidence_gate": 0.974,
+        "gate_status": "ESCALATED_TO_APPROVER",
+        "escalation_reasons": [
+          "LIVE_DEMO_REQUIRES_HUMAN_REVIEW",
+          "BEZOS_ONE_WAY_DOOR_IRREVERSIBLE",
+          "CONFIDENCE_0.89_BELOW_DEBT_ADJUSTED_GATE_0.974"
+        ]
+      }
+    ],
+    "value_realisation_ledger": {
+      "currency": "ZAR",
+      "hourly_fully_loaded_cost": 220.0,
+      "pcr_opportunity_minutes_saved": 0.0,
+      "financial_exposure_amount": 0.0,
+      "value_leakage_prevented": 0.0,
+      "rework_ai_debt_minutes": 0.0,
+      "final_status": "pending_human_review"
+    },
+    "governance_context": {
+      "customer_redress_and_appeal": {
+        "appeal_redress_available": null,
+        "customer_notification_required": null,
+        "redress_channel_uri": null,
+        "assessment": "not_provided"
+      }
+    },
+    "pre_deployment_readiness_gate": {
+      "gate_status": "GO_APPROVED_FOR_DEPLOYMENT",
+      "deployment_permitted": true,
+      "data_completeness_score": 0.92,
+      "remediation_mandates": [],
+      "business_problem_fit": {
+        "defined_bottleneck": "Categorize synthetic support tickets before routing",
+        "non_ai_baseline_measured": true,
+        "target_kpi": "Reduce manual categorization without autonomous customer action"
+      },
+      "data_readiness_audit": {
+        "data_completeness_score": 0.92,
+        "popia_consent_verified": true,
+        "representativeness_checked": true,
+        "lineage_documented": true,
+        "dataset_version_id": "synthetic-claims-demo-v2026.12",
+        "source_system_uri": "https://example.test/synthetic-data",
+        "last_cleaned_timestamp": "2026-12-20T08:00:00+02:00"
+      },
+      "model_evaluation_and_red_team": {
+        "tevv_completed": true,
+        "adversarial_red_team_passed": true,
+        "bias_audit_passed": true,
+        "independent_qa_lab_id": null,
+        "known_generalizability_limits": [],
+        "tevv_report_hash": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "assessment": "declared_unverified"
+      },
+      "recourse_by_design_verified": true,
+      "vendor_transparency_verified": true,
+      "shadow_ai_and_vendor_inventory": {
+        "shadow_ai_and_vendor_inventory_verified": true,
+        "inventory_evidence_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "embedded_vendor_ai_features_catalogued": 3,
+        "unapproved_shadow_tools_detected": 0,
+        "unapproved_tools_remediated_or_blocked": true,
+        "good_faith_override_protection": true
+      },
+      "workforce_psychological_safety_and_role_clarity": {
+        "good_faith_override_protection": true,
+        "role_threat_mitigation_plan": true
+      },
+      "assessment": "declarations_not_independently_verified"
+    },
+    "multi_agent_orchestration": {
+      "orchestration_id": "fleet-synthetic-001",
+      "human_manager_role": "AI_Operations_Lead",
+      "role_counts": {
+        "worker_agents": 8,
+        "junior_agents": 3,
+        "supervisor_agents": 2,
+        "manager_agents": 1,
+        "total_agents": 14
+      },
+      "idle_agents": 4,
+      "idle_time_seconds": 420,
+      "event_counts": {
+        "structured_handoff": 54,
+        "permission_check": 42,
+        "ceremonial_acknowledgement": 18,
+        "human_review_escalation": 6
+      },
+      "active_agents_per_human_manager": 14,
+      "work_quality_metrics": {
+        "signal_to_chatter_ratio": 0.817,
+        "ceremonial_chatter_rate": 0.15,
+        "permission_to_output_ratio": 4.2,
+        "zero_value_passthrough_hops": 1,
+        "sub_agents_spawned": 3,
+        "verified_external_outcomes": 10
+      },
+      "thresholds": {
+        "max_ceremonial_chatter_ratio": 0.1,
+        "max_permission_checks_per_task": 5,
+        "max_agents_per_human_manager": 15,
+        "assessment": "configurable_operational_parameters_not_validated_benchmarks"
+      },
+      "governance_action": "THROTTLE_AND_PRUNE_BOT_BLOAT",
+      "pathologies_detected": [
+        "HIGH_CEREMONIAL_CHATTER_15.0%_EXCEEDS_10%",
+        "ZERO_VALUE_PASSTHROUGH_SUPERVISORS_1_HOPS"
+      ],
+      "assessment": "recorded_inputs_not_independently_verified"
+    }
+  }
+]
