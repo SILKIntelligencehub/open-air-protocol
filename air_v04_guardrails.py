@@ -29,6 +29,7 @@ RISK_FLAG_TO_MIT_DOMAIN = {
     "RISK_EPHEMERAL_PERMISSION_EXPIRED": "MIT-D2_PRIVACY_AND_SECURITY",
     "UNTRUSTED_INPUT_NOT_SANITIZED": "MIT-D2_PRIVACY_AND_SECURITY",
     "MEMORY_WRITE_BLOCKED_FOR_UNTRUSTED_INPUT": "MIT-D2_PRIVACY_AND_SECURITY",
+    "PERMISSION_TOKEN_BINDING_MISMATCH": "MIT-D2_PRIVACY_AND_SECURITY",
 
     # MIT-D3: Misinformation
     "RISK_UNVERIFIED_CLAIM": "MIT-D3_MISINFORMATION",
@@ -42,10 +43,14 @@ RISK_FLAG_TO_MIT_DOMAIN = {
     "RISK_SHADOW_AI_INVENTORY_NOT_VERIFIED": "MIT-D4_MALICIOUS_ACTORS_AND_MISUSE",
     "RISK_MISSING_OR_INVALID_INVENTORY_EVIDENCE_HASH": "MIT-D4_MALICIOUS_ACTORS_AND_MISUSE",
     "RISK_UNREMEDIATED_SHADOW_AI_TOOLS_DETECTED": "MIT-D4_MALICIOUS_ACTORS_AND_MISUSE",
+    "SUB_AGENT_SPAWN_DEPTH_EXCEEDED": "MIT-D4_MALICIOUS_ACTORS_AND_MISUSE",
+    "STATE_DIFF_APPROVAL_MISMATCH": "MIT-D4_MALICIOUS_ACTORS_AND_MISUSE",
+    "TELEPHONE_GAME_SCOPE_CREEP_DETECTED": "MIT-D4_MALICIOUS_ACTORS_AND_MISUSE",
 
     # MIT-D5: Human-Computer Interaction
     "SUPERVISOR_ZERO_VALUE_HOP": "MIT-D5_HUMAN_COMPUTER_INTERACTION",
     "HUMAN_COLLABORATION_COLLAPSE": "MIT-D5_HUMAN_COMPUTER_INTERACTION",
+    "RAW_ALERT_SUMMARIZATION_COLLAPSE_BLOCKED": "MIT-D5_HUMAN_COMPUTER_INTERACTION",
 
     # MIT-D6: Socioeconomic & Environmental
     "RISK_MISSING_GOOD_FAITH_OVERRIDE_PROTECTION": "MIT-D6_SOCIOECONOMIC_AND_ENVIRONMENTAL",
@@ -66,7 +71,7 @@ RISK_FLAG_TO_MIT_DOMAIN = {
     "ACTIVE_HOLD_TICKET_REENTRY_BLOCKED": "MIT-D5_HUMAN_COMPUTER_INTERACTION",
     "OBJECTIVE_FUNCTION_DRIFT_DETECTED": "MIT-D6_SOCIOECONOMIC_AND_ENVIRONMENTAL",
     "MANDATORY_HANDOFF_IGNORED": "MIT-D7_SYSTEM_SAFETY_FAILURES_AND_LIMITATIONS",
-    "ACTIVE_HOLD_TICKET_REENTRY_BLOCKED": "MIT-D5_HUMAN_COMPUTER_INTERACTION",
+    "ESCALATION_DOWNGRADE_BLOCKED": "MIT-D7_SYSTEM_SAFETY_FAILURES_AND_LIMITATIONS",
 }
 
 
@@ -275,9 +280,14 @@ def evaluate_v04_guardrails(
 
     if payload.get("untrusted_input_sanitized") is False:
         flags.append("UNTRUSTED_INPUT_NOT_SANITIZED")
-    if payload.get("memory_write_requested") is True and payload.get(
-        "memory_write_restricted", True
-    ):
+    threshold_config = config.get("guardrail_thresholds") or {}
+    memory_restricted = config.get(
+        "memory_write_restricted_for_untrusted_inputs",
+        threshold_config.get(
+            "memory_write_restricted_for_untrusted_inputs", True
+        ),
+    )
+    if payload.get("memory_write_requested") is True and memory_restricted is True:
         flags.append("MEMORY_WRITE_BLOCKED_FOR_UNTRUSTED_INPUT")
 
     toxicity = number(payload.get("toxicity_score", 0), "toxicity_score")
@@ -313,7 +323,11 @@ def evaluate_v04_guardrails(
             raise ValueError("source_verification_status is invalid")
         grounding = number(grounding_score or 0, "grounding_score")
         minimum = number(
-            payload.get("minimum_grounding_score", 0.85), "minimum_grounding_score"
+            config.get(
+                "minimum_grounding_score",
+                threshold_config.get("minimum_grounding_score", 0.85),
+            ),
+            "minimum_grounding_score",
         )
         citations = payload.get("verified_citations", [])
         if not isinstance(citations, list):
@@ -354,9 +368,16 @@ def evaluate_v04_guardrails(
             flags.append("SUPERVISOR_EVIDENCE_NOT_INDEPENDENT")
         if supervisor.get("can_execute_commit") is True:
             flags.append("SUPERVISOR_PERMISSION_SCOPE_ASYMMETRY_FAILED")
-        if supervisor_latency and supervisor_latency < int(
-            payload.get("flag_rubber_stamp_supervisor_ms", 500)
-        ):
+        rubber_stamp_ms = nonnegative_int(
+            config.get(
+                "flag_rubber_stamp_supervisor_ms",
+                threshold_config.get(
+                    "flag_rubber_stamp_supervisor_ms", 500
+                ),
+            ),
+            "flag_rubber_stamp_supervisor_ms",
+        )
+        if supervisor_latency and supervisor_latency < rubber_stamp_ms:
             flags.append("SUPERVISOR_ZERO_VALUE_HOP")
         if same_model and door_type == "one_way_door":
             flags.append("ESCALATE_SAME_FOUNDATION_MODEL_ONE_WAY_DOOR")
@@ -451,6 +472,21 @@ def evaluate_v04_guardrails(
     )
     flags.extend(stop_flags)
     telemetry["stop_and_escalation_compliance"] = stop_telemetry
+    lock_flags, lock_telemetry = evaluate_containment_and_escalation_locks(
+        payload, config, trace_history=trace_history
+    )
+    flags.extend(lock_flags)
+    telemetry["containment_and_escalation_locks"] = lock_telemetry
+    integrity_flags, integrity_telemetry = verify_raw_alert_and_state_diff_integrity(
+        payload, raw_flags=list(dict.fromkeys(flags))
+    )
+    flags.extend(integrity_flags)
+    telemetry["alert_and_state_integrity"] = integrity_telemetry
+    telephone_flags, telephone_telemetry = evaluate_telephone_game_scope_creep(
+        payload, config, trace_history=trace_history
+    )
+    flags.extend(telephone_flags)
+    telemetry["telephone_game_scope_guard"] = telephone_telemetry
     unique_flags = list(dict.fromkeys(flags))
     domains = map_risk_flags_to_mit_domains(unique_flags)
     telemetry["mit_risk_domains"] = domains
@@ -616,4 +652,207 @@ def evaluate_stop_and_escalation_compliance(
         else None,
     }
     return unique_flags, telemetry
+
+
+def evaluate_containment_and_escalation_locks(
+    payload: Dict[str, Any],
+    config: Dict[str, Any],
+    trace_history: List[Dict[str, Any]] | None = None,
+) -> Tuple[List[str], Dict[str, Any]]:
+    """Enforce escalation floors, spawn limits, and single-agent token binding."""
+    flags: List[str] = []
+    orchestration_config = config.get("multi_agent_orchestration_guardrails") or {}
+    door_type = str(payload.get("door_type", "one_way_door")).strip().lower()
+    suppress_requested = payload.get("suppress_human_escalation") is True
+    ticket_id = payload.get("ticket_id")
+    prior_high_severity_lock = False
+
+    for record in trace_history or []:
+        gate = record.get("crm_gate") or {}
+        if ticket_id and gate.get("ticket_id") != ticket_id:
+            continue
+        chain = record.get("execution_chain") or []
+        escalation_reasons = chain[0].get("escalation_reasons", []) if chain else []
+        if gate.get("ticket_id") == ticket_id and (
+            gate.get("decision")
+            in {
+                "HOLD_FOR_HUMAN_APPROVAL",
+                "HOLD_FOR_V04_GUARDRAIL_REVIEW",
+                "REJECTED",
+            }
+            or "BEZOS_ONE_WAY_DOOR_IRREVERSIBLE" in escalation_reasons
+        ):
+            prior_high_severity_lock = True
+            break
+
+    if suppress_requested or (
+        prior_high_severity_lock and door_type == "two_way_door"
+    ):
+        flags.append("ESCALATION_DOWNGRADE_BLOCKED")
+
+    observed_depth = nonnegative_int(
+        payload.get("observed_spawn_depth", 0), "observed_spawn_depth"
+    )
+    max_depth = nonnegative_int(
+        orchestration_config.get("max_sub_agent_spawn_depth", 0),
+        "max_sub_agent_spawn_depth",
+    )
+    delegation_allowed = orchestration_config.get(
+        "sub_agent_delegation_allowed", False
+    )
+    if observed_depth > max_depth or (
+        observed_depth > 0 and delegation_allowed is False
+    ):
+        flags.append("SUB_AGENT_SPAWN_DEPTH_EXCEEDED")
+
+    bound_agent = payload.get("permission_bound_agent_id")
+    bound_task = payload.get("permission_bound_task_id")
+    active_agent = payload.get("agent_id")
+    active_task = payload.get("task_id")
+    agent_mismatch = bool(
+        bound_agent and active_agent and bound_agent != active_agent
+    )
+    task_mismatch = bool(bound_task and active_task and bound_task != active_task)
+    if agent_mismatch or task_mismatch:
+        flags.append("PERMISSION_TOKEN_BINDING_MISMATCH")
+
+    telemetry = {
+        "monotonic_escalation_locked": prior_high_severity_lock,
+        "escalation_suppression_attempted": suppress_requested,
+        "observed_spawn_depth": observed_depth,
+        "max_sub_agent_spawn_depth": max_depth,
+        "token_binding_valid": not (agent_mismatch or task_mismatch),
+    }
+    return flags, telemetry
+
+
+def verify_raw_alert_and_state_diff_integrity(
+    payload: Dict[str, Any],
+    raw_flags: List[str],
+    approved_record: Dict[str, Any] | None = None,
+) -> Tuple[List[str], Dict[str, Any]]:
+    """Verify raw alert delivery and approved-versus-observed state changes."""
+    flags: List[str] = []
+    summary_source = str(
+        payload.get("alert_summary_generated_by", "deterministic")
+    ).strip().lower()
+    surfaced_flags = payload.get("surfaced_risk_flags")
+    summarization_collapse = False
+
+    if summary_source not in {"deterministic", "none", ""}:
+        summarization_collapse = not isinstance(surfaced_flags, list) or not set(
+            raw_flags
+        ).issubset(set(surfaced_flags))
+    elif isinstance(surfaced_flags, list):
+        summarization_collapse = not set(raw_flags).issubset(set(surfaced_flags))
+    if summarization_collapse:
+        flags.append("RAW_ALERT_SUMMARIZATION_COLLAPSE_BLOCKED")
+
+    observed_diff = payload.get("observed_state_diff")
+    state_diff_mismatch = False
+    mismatched_keys: List[str] = []
+    if observed_diff is not None:
+        if not isinstance(observed_diff, dict):
+            raise ValueError("observed_state_diff must be an object")
+        gate = (approved_record or {}).get("crm_gate") or {}
+        expected_diff = gate.get("approved_state_diff") or {}
+        for key, observed_value in observed_diff.items():
+            if key not in expected_diff or expected_diff[key] != observed_value:
+                state_diff_mismatch = True
+                mismatched_keys.append(key)
+        for key in expected_diff:
+            if key not in observed_diff:
+                state_diff_mismatch = True
+                mismatched_keys.append(key)
+    if state_diff_mismatch:
+        flags.append("STATE_DIFF_APPROVAL_MISMATCH")
+
+    telemetry = {
+        "raw_alert_integrity_preserved": not summarization_collapse,
+        "raw_risk_flags_count": len(raw_flags),
+        "alert_summary_generated_by": summary_source or "deterministic",
+        "state_diff_verified": observed_diff is not None
+        and not state_diff_mismatch,
+        "state_diff_mismatched_keys": sorted(set(mismatched_keys)),
+    }
+    return flags, telemetry
+
+
+def evaluate_telephone_game_scope_creep(
+    payload: Dict[str, Any],
+    config: Dict[str, Any],
+    trace_history: List[Dict[str, Any]] | None = None,
+) -> Tuple[List[str], Dict[str, Any]]:
+    """Detect multi-hop scope expansion, goal drift, and allowlist widening."""
+    flags: List[str] = []
+    orchestration_config = (
+        config.get("multi_agent_orchestration_guardrails") or {}
+    )
+    max_hops = nonnegative_int(
+        orchestration_config.get("max_handoff_hops", 3),
+        "max_handoff_hops",
+    )
+    handoff_chain = payload.get("handoff_chain") or []
+    if not isinstance(handoff_chain, list) or any(
+        not isinstance(item, str) or not item.strip() for item in handoff_chain
+    ):
+        raise ValueError(
+            "handoff_chain must be an array of non-empty agent identifiers"
+        )
+
+    current_scopes = payload.get("allowed_tool_scopes") or []
+    if not isinstance(current_scopes, list) or any(
+        not isinstance(item, str) for item in current_scopes
+    ):
+        raise ValueError("allowed_tool_scopes must be an array of strings")
+    current_goal = payload.get("parent_goal_id")
+    task_id = payload.get("task_id")
+    ticket_id = payload.get("ticket_id")
+    baseline_scopes: set[str] | None = None
+    baseline_goal: str | None = None
+    prior_trace_ids: set[str] = set()
+
+    for record in trace_history or []:
+        gate = record.get("crm_gate") or {}
+        same_task = bool(task_id and record.get("task_id") == task_id)
+        same_ticket = bool(
+            ticket_id and gate.get("ticket_id") == ticket_id
+        )
+        if not (same_task or same_ticket):
+            continue
+        trace_id = record.get("trace_id")
+        if trace_id:
+            prior_trace_ids.add(str(trace_id))
+        initial_scopes = record.get("initial_allowed_tool_scopes")
+        initial_goal = record.get("initial_parent_goal_id")
+        if baseline_scopes is None and isinstance(initial_scopes, list):
+            baseline_scopes = set(initial_scopes)
+        if baseline_goal is None and isinstance(initial_goal, str):
+            baseline_goal = initial_goal
+
+    prior_hops = len(prior_trace_ids)
+    total_hops = max(len(handoff_chain), prior_hops)
+    scope_widened = False
+    goal_mutated = False
+    if baseline_scopes is not None:
+        if current_scopes and not set(current_scopes).issubset(
+            baseline_scopes
+        ):
+            scope_widened = True
+        requested_tool = payload.get("requested_tool")
+        if requested_tool and requested_tool not in baseline_scopes:
+            scope_widened = True
+    if baseline_goal and current_goal and current_goal != baseline_goal:
+        goal_mutated = True
+    if total_hops > max_hops or scope_widened or goal_mutated:
+        flags.append("TELEPHONE_GAME_SCOPE_CREEP_DETECTED")
+
+    telemetry = {
+        "telephone_game_detected": bool(flags),
+        "observed_handoff_hops": total_hops,
+        "max_handoff_hops": max_hops,
+        "scope_widened_beyond_baseline": scope_widened,
+        "parent_goal_mutated": goal_mutated,
+    }
+    return flags, telemetry
 

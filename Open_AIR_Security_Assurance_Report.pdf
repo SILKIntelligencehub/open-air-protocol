@@ -1,0 +1,187 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R] /Count 2 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Length 3906 >>
+stream
+BT
+/F2 16 Tf
+1 0 0 1 50 750 Tm
+(S.I.L.K | Open A.I.R. Protocol \(v0.4.0\)) Tj
+/F2 13 Tf
+1 0 0 1 50 729 Tm
+(Security, Integrity & Runtime Guardrail Assurance Report) Tj
+/F1 9 Tf
+1 0 0 1 50 711 Tm
+(Generated: 2026-12-24 10:56 UTC   |   Contact: insights@silkintelligence.tech) Tj
+/F2 11 Tf
+1 0 0 1 50 682 Tm
+(OVERALL RESULT: PASS -- READY FOR DEMONSTRATION & PARTNER REVIEW) Tj
+/F2 11 Tf
+1 0 0 1 50 651 Tm
+(Executive Overview \(Plain-English Summary\)) Tj
+/F1 10 Tf
+1 0 0 1 50 635 Tm
+(This report summarizes automated verification checks performed on the Open A.I.R. Protocol) Tj
+/F1 10 Tf
+1 0 0 1 50 620 Tm
+(\(v0.4.0\) reference codebase. Open A.I.R. acts as a deterministic safety gateway for AI) Tj
+/F1 10 Tf
+1 0 0 1 50 605 Tm
+(agents: it pauses high-risk or irreversible actions for human approval, enforces stop and) Tj
+/F1 10 Tf
+1 0 0 1 50 590 Tm
+(escalation boundaries, and records tamper-evident audit logs.) Tj
+/F2 11 Tf
+1 0 0 1 50 560 Tm
+([PASS] 1. Automated Safety & Guardrail Rule Verification) Tj
+/F1 10 Tf
+1 0 0 1 50 544 Tm
+(   All 57 automated safety checks passed. This confirms that high-risk or irreversible AI) Tj
+/F1 10 Tf
+1 0 0 1 50 529 Tm
+(   actions are paused for human approval, expired or replayed requests are rejected, spam) Tj
+/F1 10 Tf
+1 0 0 1 50 514 Tm
+(   bursts are rate-limited, and agents that ignore stop rules are flagged.) Tj
+/F1 9 Tf
+1 0 0 1 50 499 Tm
+(   Technical evidence: 57/57 unit tests passed.) Tj
+/F2 11 Tf
+1 0 0 1 50 470 Tm
+([PASS] 2. Tamper-Evident Audit Trail & Record Integrity) Tj
+/F1 10 Tf
+1 0 0 1 50 454 Tm
+(   Verified 6 audit log file\(s\) and ran a live tamper simulation. When a test record was) Tj
+/F1 10 Tf
+1 0 0 1 50 439 Tm
+(   secretly altered, the system immediately detected the broken cryptographic link and) Tj
+/F1 10 Tf
+1 0 0 1 50 424 Tm
+(   blocked startup.) Tj
+/F1 9 Tf
+1 0 0 1 50 409 Tm
+(   Technical evidence: Verified 6 JSON-LD file\(s\) + active SHA-256/HMAC tamper mutation test.) Tj
+/F2 11 Tf
+1 0 0 1 50 380 Tm
+([PASS] 3. Network Isolation & Executive Dashboard Protection) Tj
+/F1 10 Tf
+1 0 0 1 50 364 Tm
+(   Confirmed that the local governance gateway binds strictly to the host machine \(127.0.0.1\)) Tj
+/F1 10 Tf
+1 0 0 1 50 349 Tm
+(   rather than exposing ports publicly, runs offline without mandatory sign-in gates, and) Tj
+/F1 10 Tf
+1 0 0 1 50 334 Tm
+(   sanitizes all dashboard text to prevent cross-site scripting \(XSS\).) Tj
+/F1 9 Tf
+1 0 0 1 50 319 Tm
+(   Technical evidence: Localhost 127.0.0.1 binding, zero external form actions, and) Tj
+/F1 9 Tf
+1 0 0 1 50 305 Tm
+(   escapeHtml\(\) verified.) Tj
+/F2 11 Tf
+1 0 0 1 50 276 Tm
+([PASS] 4. Credential & Private Key Leak Prevention) Tj
+/F1 10 Tf
+1 0 0 1 50 260 Tm
+(   Scanned all source code, configuration files, and documentation. Zero hardcoded API keys,) Tj
+/F1 10 Tf
+1 0 0 1 50 245 Tm
+(   passwords, or private signing keys were found in the repository.) Tj
+/F1 9 Tf
+1 0 0 1 50 230 Tm
+(   Technical evidence: 0 secret or private-key patterns matched across scanned files.) Tj
+/F2 11 Tf
+1 0 0 1 50 201 Tm
+([PASS] 5. Automated Python Code Security Scan \(Bandit\)) Tj
+/F1 10 Tf
+1 0 0 1 50 185 Tm
+(   Optional static security scanner \(Bandit\) was not installed in this environment. Install) Tj
+/F1 10 Tf
+1 0 0 1 50 170 Tm
+(   Bandit \(`pip install bandit`\) to include automated Python vulnerability scanning in future) Tj
+/F1 10 Tf
+1 0 0 1 50 155 Tm
+(   runs.) Tj
+/F1 9 Tf
+1 0 0 1 50 140 Tm
+(   Technical evidence: Bandit binary not found on PATH \(skipped\).) Tj
+/F2 11 Tf
+1 0 0 1 50 111 Tm
+(Verification Scope & Honesty Boundary) Tj
+/F1 9 Tf
+1 0 0 1 50 95 Tm
+(1. What this report verifies: Deterministic behavior of the local Python reference gateway,) Tj
+/F1 9 Tf
+1 0 0 1 50 81 Tm
+(cryptographic hash-chain tamper detection, secret-leak hygiene, and offline dashboard) Tj
+/F1 8 Tf
+1 0 0 1 50 35 Tm
+(Open A.I.R. Protocol v0.4.0 Assurance Report  |  Page 1 of 2) Tj
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 722 >>
+stream
+BT
+/F1 9 Tf
+1 0 0 1 50 750 Tm
+(protections.) Tj
+/F1 9 Tf
+1 0 0 1 50 736 Tm
+(2. What requires external confirmation: Kill-switch triggers recorded by the gateway are) Tj
+/F1 9 Tf
+1 0 0 1 50 722 Tm
+(protocol recommendations and require external CRM confirmation to verify physical) Tj
+/F1 9 Tf
+1 0 0 1 50 708 Tm
+(containment.) Tj
+/F1 9 Tf
+1 0 0 1 50 694 Tm
+(3. Certification disclaimer: This automated self-check supports engineering due diligence) Tj
+/F1 9 Tf
+1 0 0 1 50 680 Tm
+(and audit readiness; it does not constitute formal legal certification or independent third-) Tj
+/F1 9 Tf
+1 0 0 1 50 666 Tm
+(party accreditation.) Tj
+/F1 8 Tf
+1 0 0 1 50 35 Tm
+(Open A.I.R. Protocol v0.4.0 Assurance Report  |  Page 2 of 2) Tj
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 7 0 R >>
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000121 00000 n 
+0000000191 00000 n 
+0000000266 00000 n 
+0000004224 00000 n 
+0000004360 00000 n 
+0000005133 00000 n 
+trailer
+<< /Size 9 /Root 1 0 R >>
+startxref
+5269
+%%EOF

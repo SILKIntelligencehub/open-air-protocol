@@ -61,6 +61,16 @@
     "auto_downgrade_on_rubber_stamp": true,
     "max_autonomous_amount": 500.0
   },
+  "guardrail_thresholds": {
+    "minimum_grounding_score": 0.85,
+    "flag_rubber_stamp_supervisor_ms": 500,
+    "memory_write_restricted_for_untrusted_inputs": true
+  },
+  "multi_agent_orchestration_guardrails": {
+    "max_sub_agent_spawn_depth": 0,
+    "sub_agent_delegation_allowed": false,
+    "max_handoff_hops": 3
+  },
   
   "value_realisation": {
     "hourly_fully_loaded_cost": 220.0,

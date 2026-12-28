@@ -205,9 +205,34 @@ The v0.1 guardrail evaluator also records source grounding, toxic/policy
 deviation scores, supervisor independence, workflow step inflation,
 human-to-human coordination, outcome-to-artifact efficiency, infrastructure
 provisioning blocks, task/tool boundary checks, memory-write restrictions, and
-goal alignment. A guarded human approval requires explicit doubt acknowledgement
-and substantive counter-hypothesis review. These are deterministic policy
-checks, not independent model verification or legal compliance.
+goal alignment. It also applies five fail-closed control invariants for
+multi-agent and high-risk execution:
+
+- `ESCALATION_DOWNGRADE_BLOCKED`: a held or One-Way Door ticket cannot later be
+  downgraded to a Two-Way Door or have human escalation suppressed.
+- `SUB_AGENT_SPAWN_DEPTH_EXCEEDED`: child-agent spawning is denied unless the
+  configured depth is explicitly authorized; the default depth is zero.
+- `PERMISSION_TOKEN_BINDING_MISMATCH`: temporary permissions remain bound to
+  the issuing `agent_id` and `task_id`.
+- `RAW_ALERT_SUMMARIZATION_COLLAPSE_BLOCKED`: AI-generated summaries cannot
+  omit raw risk flags from the reviewer response.
+- `STATE_DIFF_APPROVAL_MISMATCH`: reconciliation compares the approved state
+  diff with the observed external state diff and recommends the kill switch for
+  an unexpected mutation.
+- `TELEPHONE_GAME_SCOPE_CREEP_DETECTED`: multi-agent handoffs cannot widen the
+  initial tool allowlist, mutate the parent goal or exceed the server's maximum
+  handoff depth.
+
+A guarded human approval requires explicit doubt acknowledgement and
+substantive counter-hypothesis review. These are deterministic policy checks,
+not independent model verification or legal compliance.
+
+Enforcement mode and policy thresholds are trusted server configuration, not
+caller-controlled request fields. `/evaluate` rejects client attempts to set
+`enforcement_mode`, `minimum_grounding_score`,
+`flag_rubber_stamp_supervisor_ms` or `memory_write_restricted`. Start the
+gateway with `--config air-config.json`; operator-controlled settings select
+active or Shadow Mode and the local guardrail thresholds.
 
 **The CRM must be configured to pause before taking action**, and to resume only
 when `/status` returns `APPROVED`. A `REJECTED` decision must block it. Treat
@@ -243,7 +268,13 @@ unauthorized actions. The gate persists traces separately from an engine
 instance; its outcomes are reflected in the dashboard when those traces load,
 not in an unrelated engine summary.
 
-Run the local tests with `python -m unittest -v`.
+Run the complete local suite with `python -m unittest -v`. The hardening
+regressions are covered in `test_containment_locks.py`,
+`test_alert_and_state_integrity.py` and
+`test_telephone_game_and_client_trust.py`; run `python verify_release.py` for
+the full release, integrity, secret-scan, static-analysis and
+dashboard-hardening gates. The same command runs in
+`.github/workflows/verify.yml` for pushes and pull requests.
 
 ### Executive full-lifecycle PDF
 
@@ -297,20 +328,23 @@ information is similarly shown only from a
 Copyright © 2026 **Buhle Rachel Miya-Mabaso**. Originated by Buhle Rachel
 Miya-Mabaso and developed through **S.I.L.K Intelligence**.
 
-Open A.I.R. Protocol is available under a dual-licensing model:
+Open A.I.R. Protocol v0.1.0 uses an artifact-specific licensing model:
 
-1. **Open-source — AGPL-3.0-or-later:** Use, study, modify, and distribute the
-   public codebase under the GNU Affero General Public License v3.0. Modified
-   versions deployed or made accessible over a network must provide their
-   Corresponding Source as required by AGPL-3.0-or-later. The canonical root
-   `LICENSE` contains the complete, unmodified AGPL-3.0 text.
-2. **Commercial / enterprise — Apache 2.0 or custom:** Proprietary or
-   closed-source integrations may request a separate Apache License 2.0 or
-   custom commercial license from S.I.L.K Intelligence. No Apache rights are
-   granted merely by downloading the public repository; a written agreement is
-   required. Contact **insights@silkintelligence.tech**.
+1. **Specifications, schemas and vocabularies — Apache License 2.0:** The
+   policy/schema and JSON-LD specification artifacts, interface definitions,
+   and informative taxonomy crosswalks may be implemented in proprietary or
+   open-source products while preserving Apache 2.0 attribution notices.
+2. **Reference runtime and Command Centre — AGPL-3.0-or-later:** The Python
+   gateway/guardrail engine, test suite and `dashboard.html` remain under the
+   GNU Affero General Public License v3.0. Modified network-deployed versions
+   must provide the Corresponding Source. The root `LICENSE` contains the
+   complete, unmodified AGPL-3.0 text.
+3. **Commercial enterprise option:** Proprietary embedding of the AGPL runtime,
+   enterprise support, calibration, custom adapters and related services require
+   a separate written agreement. Contact **insights@silkintelligence.tech**.
 
-See `NOTICE` and `LICENSE-COMMERCIAL.md` for attribution and the commercial
-licensing grant. The MIT AI Risk Repository cross-walk is attributed separately
-to Slattery et al. under CC BY 4.0.
+See `LICENSING.md` for the complete artifact map, third-party attribution and
+trademark notice. See `NOTICE` and `LICENSE-COMMERCIAL.md` for attribution and
+the commercial enterprise option. MIT AI Risk Repository mappings are
+informative and separately attributed under CC BY 4.0.
 

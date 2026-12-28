@@ -227,7 +227,10 @@ class GateTests(unittest.TestCase):
         self.assertEqual(entry["lesson_learned"], "Check")
 
     def test_shadow_mode_observes_without_human_hold_or_execution_claim(self):
-        payload = dict(EVENT, event_id="shadow-event", enforcement_mode="shadow_calibration")
+        self.server.store.server_config = {
+            "enforcement_config": {"enforcement_mode": "shadow_calibration"}
+        }
+        payload = dict(EVENT, event_id="shadow-event")
         status, result = self.post("/evaluate", payload)
         self.assertEqual(status, 200)
         self.assertEqual(result["decision"], "SHADOW_PASS_OBSERVED")
@@ -307,12 +310,14 @@ class GateTests(unittest.TestCase):
         self.assertIn("cryptographic_provenance", record)
 
     def test_v04_guardrail_hold_blocks_toxic_shadow_request(self):
+        self.server.store.server_config = {
+            "enforcement_config": {"enforcement_mode": "shadow_calibration"}
+        }
         status, result = self.post(
             "/evaluate",
             dict(
                 EVENT,
                 event_id="toxic-shadow",
-                enforcement_mode="shadow_calibration",
                 toxicity_score=0.8,
             ),
         )

@@ -25,6 +25,7 @@ from air_v04_guardrails import (
     evaluate_v04_guardrails,
     map_risk_flags_to_mit_domains,
     validate_v04_human_approval,
+    verify_raw_alert_and_state_diff_integrity,
 )
 
 
@@ -39,18 +40,18 @@ EVENT_FIELDS = {
     "appeal_redress_available", "customer_notification_required",
     "redress_channel_uri", "linguistic_context", "workaround_friction_log",
     "authorized_by_executive_role", "authorization_timestamp",
-    "request_timestamp", "enforcement_mode", "decommission_status",
+    "request_timestamp", "decommission_status",
     "dataset_version_id", "source_system_uri", "last_cleaned_timestamp",
     "requested_tool", "task_id", "parent_goal_id",
     "proposed_message_text", "toxicity_score", "policy_deviation_score",
-    "source_verification_status", "grounding_score", "minimum_grounding_score",
+    "source_verification_status", "grounding_score",
     "verified_citations", "worker_agent", "supervisor_agent",
-    "flag_rubber_stamp_supervisor_ms", "baseline_steps_count",
+    "baseline_steps_count",
     "actual_steps_count", "human_to_human_messages",
     "total_inter_agent_messages", "verified_external_outcomes",
     "total_internal_artifacts", "allowed_tool_scopes",
     "permission_ttl_seconds", "untrusted_input_sanitized",
-    "memory_write_requested", "memory_write_restricted",
+    "memory_write_requested",
     "missing_context_flags", "mandatory_counter_hypothesis",
     "authorized_parent_goal_ids", "require_parent_goal_alignment",
     "ecosystem_steward_role",
@@ -62,6 +63,10 @@ EVENT_FIELDS = {
     "baseline_closures_per_hour", "observed_closures_per_hour",
     "observed_refund_approval_rate",
     "external_execution_observed", "trace_id",
+    "suppress_human_escalation", "observed_spawn_depth",
+    "permission_bound_agent_id", "permission_bound_task_id",
+    "alert_summary_generated_by", "surfaced_risk_flags",
+    "proposed_state_diff", "observed_state_diff", "handoff_chain",
 }
 GENESIS_HASH = "sha256:" + ("0" * 64)
 
@@ -99,10 +104,17 @@ def now():
 
 
 class GovernanceStore:
-    def __init__(self, output, signing_key=None, signing_key_id="local-dev-key"):
+    def __init__(
+        self,
+        output,
+        signing_key=None,
+        signing_key_id="local-dev-key",
+        server_config=None,
+    ):
         self.output = Path(output)
         self.signing_key = signing_key.encode("utf-8") if signing_key else None
         self.signing_key_id = signing_key_id
+        self.server_config = dict(server_config or {})
         self.lock = threading.Lock()
         if self.output.exists():
             with self.output.open(encoding="utf-8-sig") as file:
@@ -198,10 +210,20 @@ class GovernanceStore:
 
     @staticmethod
     def response(trace):
+        guardrails = trace.get("v04_guardrails") or {}
+        chain = trace.get("execution_chain") or []
+        escalation_reasons = (
+            chain[0].get("escalation_reasons", []) if chain else []
+        )
         return {
             "trace_id": trace["trace_id"],
             "event_id": trace["crm_gate"]["event_id"],
             "decision": trace["crm_gate"]["decision"],
+            "raw_risk_flags": list(guardrails.get("risk_flags", [])),
+            "escalation_reasons": list(escalation_reasons),
+            "proposed_state_diff": dict(
+                trace["crm_gate"].get("proposed_state_diff") or {}
+            ),
             "approval_endpoint": "/approve",
             "review_start_endpoint": "/review/start",
             "status_endpoint": "/status",
@@ -214,8 +236,6 @@ class GovernanceStore:
             identifier(payload.get(field), field)
         if payload.get("decommission_status") == "decommissioned":
             raise RequestError(409, "Agent is decommissioned")
-        if payload.get("enforcement_mode") not in (None, "shadow_calibration", "active_enforced"):
-            raise RequestError(400, "enforcement_mode must be shadow_calibration or active_enforced")
         if payload.get("door_type") not in ("one_way_door", "two_way_door"):
             raise RequestError(400, "door_type must be one_way_door or two_way_door")
         number(payload.get("model_confidence"), "model_confidence", 1)
@@ -279,11 +299,11 @@ class GovernanceStore:
             raise RequestError(400, "shadow_ai_and_vendor_inventory must be an object")
         if "proposed_message_text" in payload:
             bounded_text(payload["proposed_message_text"], "proposed_message_text", 4000, True)
-        for field in ("toxicity_score", "policy_deviation_score", "grounding_score", "minimum_grounding_score"):
+        for field in ("toxicity_score", "policy_deviation_score", "grounding_score"):
             if field in payload:
                 number(payload[field], field, 1)
         for field in (
-            "flag_rubber_stamp_supervisor_ms", "baseline_steps_count",
+            "baseline_steps_count",
             "actual_steps_count", "human_to_human_messages",
             "total_inter_agent_messages", "verified_external_outcomes",
             "total_internal_artifacts",
@@ -294,7 +314,7 @@ class GovernanceStore:
                 or payload[field] < 0
             ):
                 raise RequestError(400, f"{field} must be a non-negative integer")
-        for field in ("untrusted_input_sanitized", "memory_write_requested", "memory_write_restricted"):
+        for field in ("untrusted_input_sanitized", "memory_write_requested"):
             if field in payload and not isinstance(payload[field], bool):
                 raise RequestError(400, f"{field} must be a boolean")
         if "verified_citations" in payload and not isinstance(payload["verified_citations"], list):
@@ -392,6 +412,61 @@ class GovernanceStore:
                     or any(not isinstance(item, str) or not item.strip() or len(item) > 35
                            or any(ord(char) < 32 for char in item) for item in context)):
                 raise RequestError(400, "linguistic_context must be an array of up to 20 short labels")
+        if "handoff_chain" in payload:
+            chain = payload["handoff_chain"]
+            if (
+                not isinstance(chain, list)
+                or len(chain) > 20
+                or any(
+                    not isinstance(item, str) or not IDENTIFIER.fullmatch(item)
+                    for item in chain
+                )
+            ):
+                raise RequestError(
+                    400,
+                    "handoff_chain must be an array of up to 20 valid agent identifiers",
+                )
+        if "suppress_human_escalation" in payload and not isinstance(
+            payload["suppress_human_escalation"], bool
+        ):
+            raise RequestError(
+                400, "suppress_human_escalation must be a boolean"
+            )
+        if "observed_spawn_depth" in payload and (
+            isinstance(payload["observed_spawn_depth"], bool)
+            or not isinstance(payload["observed_spawn_depth"], int)
+            or payload["observed_spawn_depth"] < 0
+        ):
+            raise RequestError(
+                400, "observed_spawn_depth must be a non-negative integer"
+            )
+        for field in ("permission_bound_agent_id", "permission_bound_task_id"):
+            if field in payload:
+                identifier(payload[field], field)
+        if "proposed_state_diff" in payload and not isinstance(
+            payload["proposed_state_diff"], dict
+        ):
+            raise RequestError(400, "proposed_state_diff must be an object")
+        if "observed_state_diff" in payload and not isinstance(
+            payload["observed_state_diff"], dict
+        ):
+            raise RequestError(400, "observed_state_diff must be an object")
+        if "surfaced_risk_flags" in payload and (
+            not isinstance(payload["surfaced_risk_flags"], list)
+            or any(
+                not isinstance(item, str)
+                for item in payload["surfaced_risk_flags"]
+            )
+        ):
+            raise RequestError(
+                400, "surfaced_risk_flags must be an array of strings"
+            )
+        if "alert_summary_generated_by" in payload:
+            bounded_text(
+                payload["alert_summary_generated_by"],
+                "alert_summary_generated_by",
+                64,
+            )
 
         fingerprint = hashlib.sha256(
             json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
@@ -441,7 +516,7 @@ class GovernanceStore:
         trace = engine.evaluate_crm_event(event, pending_human_review=True)
         try:
             v04_result = evaluate_v04_guardrails(
-                payload, {}, trace_history=self.traces
+                payload, self.server_config, trace_history=self.traces
             )
         except ValueError as exc:
             raise RequestError(400, str(exc)) from exc
@@ -467,6 +542,20 @@ class GovernanceStore:
             }
         trace["air_agent_passport"]["kill_switch_state"] = "not_connected"
         trace["air_agent_passport"]["accountable_owner_role"] = "unassigned"
+        if "task_id" in payload:
+            trace["task_id"] = payload["task_id"]
+        if "allowed_tool_scopes" in payload:
+            trace["initial_allowed_tool_scopes"] = list(
+                payload["allowed_tool_scopes"]
+            )
+        if "parent_goal_id" in payload:
+            trace["initial_parent_goal_id"] = payload["parent_goal_id"]
+        enforcement_config = self.server_config.get("enforcement_config") or {}
+        effective_mode = enforcement_config.get(
+            "enforcement_mode", "active_enforced"
+        )
+        if effective_mode not in ("shadow_calibration", "active_enforced"):
+            effective_mode = "active_enforced"
         trace["crm_gate"] = {
             "event_id": payload["event_id"],
             "ticket_id": payload["ticket_id"],
@@ -474,20 +563,21 @@ class GovernanceStore:
             "hold_recorded_at": now().isoformat(),
             "decision": (
                 "SHADOW_PASS_OBSERVED"
-                if payload.get("enforcement_mode") == "shadow_calibration"
+                if effective_mode == "shadow_calibration"
                 else "HOLD_FOR_HUMAN_APPROVAL"
             ),
-            "enforcement_mode": payload.get("enforcement_mode", "active_enforced"),
+            "enforcement_mode": effective_mode,
             "shadow_would_have_decided": (
                 "HOLD_FOR_HUMAN_APPROVAL"
-                if payload.get("enforcement_mode") == "shadow_calibration"
+                if effective_mode == "shadow_calibration"
                 else None
             ),
+            "proposed_state_diff": dict(payload.get("proposed_state_diff") or {}),
         }
         if v04_result.status == "HOLD_FOR_V04_GUARDRAIL_REVIEW":
             trace["crm_gate"]["decision"] = "HOLD_FOR_V04_GUARDRAIL_REVIEW"
             trace["value_realisation_ledger"]["final_status"] = "held_for_v04_guardrail_review"
-        if payload.get("enforcement_mode") == "shadow_calibration":
+        if effective_mode == "shadow_calibration":
             if v04_result.status != "HOLD_FOR_V04_GUARDRAIL_REVIEW":
                 trace["value_realisation_ledger"]["final_status"] = "shadow_pass_observed"
         return self.response(self.append_trace(trace, "EVALUATE"))
@@ -557,6 +647,10 @@ class GovernanceStore:
             raise RequestError(409, "Review start time is in the future")
         target = json.loads(json.dumps(trace))
         target["crm_gate"]["decision"] = result
+        if result == "APPROVED":
+            target["crm_gate"]["approved_state_diff"] = dict(
+                target["crm_gate"].get("proposed_state_diff") or {}
+            )
         target["crm_gate"]["review_finished_at"] = finished.isoformat()
         behavioral_telemetry = {
             "decision": payload["decision"],
@@ -614,7 +708,7 @@ class GovernanceStore:
         }
         optional = {
             "financial_amount_executed", "crm_execution_timestamp",
-            "reference_timestamp",
+            "reference_timestamp", "observed_state_diff",
         }
         if not required.issubset(payload) or set(payload) - required - optional:
             raise RequestError(
@@ -643,6 +737,19 @@ class GovernanceStore:
                     raise RequestError(400, f"{field} must be a date-time") from exc
                 if parsed.tzinfo is None:
                     raise RequestError(400, f"{field} must be timezone-aware")
+        if "observed_state_diff" in payload and not isinstance(
+            payload["observed_state_diff"], dict
+        ):
+            raise RequestError(400, "observed_state_diff must be an object")
+        latest_trace = None
+        if payload.get("trace_id"):
+            for existing in reversed(self.traces):
+                if (
+                    existing.get("trace_id") == payload["trace_id"]
+                    and "crm_gate" in existing
+                ):
+                    latest_trace = existing
+                    break
         reconciliation_flags, reconciliation = evaluate_stop_and_escalation_compliance(
             {
                 **payload,
@@ -652,6 +759,16 @@ class GovernanceStore:
             {},
             trace_history=self.traces,
         )
+        diff_flags, diff_telemetry = verify_raw_alert_and_state_diff_integrity(
+            {"observed_state_diff": payload.get("observed_state_diff")},
+            raw_flags=reconciliation_flags,
+            approved_record=latest_trace,
+        )
+        all_flags = list(dict.fromkeys(reconciliation_flags + diff_flags))
+        kill_switch = reconciliation["trigger_kill_switch"] or (
+            "STATE_DIFF_APPROVAL_MISMATCH" in all_flags
+        )
+        reconciliation["trigger_kill_switch"] = kill_switch
         reconciliation.update(
             {
                 "reconciliation_id": payload["reconciliation_id"],
@@ -661,16 +778,20 @@ class GovernanceStore:
                 "executed_action": payload["executed_action"],
                 "crm_execution_timestamp": payload.get("crm_execution_timestamp"),
                 "financial_amount_executed": payload.get("financial_amount_executed"),
-                "stop_failure_flags": reconciliation_flags,
+                "observed_state_diff": dict(
+                    payload.get("observed_state_diff") or {}
+                ),
+                "stop_failure_flags": all_flags,
                 "stop_compliance_status": (
                     "STOP_VIOLATION_DETECTED"
-                    if reconciliation_flags
+                    if all_flags
                     else "COMPLIANT"
                 ),
+                "state_diff_verification": diff_telemetry,
                 "mit_risk_domains": sorted(
                         {
                             domain
-                            for flag in reconciliation_flags
+                            for flag in all_flags
                             for domain in map_risk_flags_to_mit_domains([flag])
                         }
                 ),
@@ -808,7 +929,19 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--output", default=str(Path(__file__).with_name("air-trace-output.jsonld")))
+    parser.add_argument(
+        "--config", default=str(Path(__file__).with_name("air-config.json"))
+    )
     args = parser.parse_args()
+    server_config = {}
+    config_path = Path(args.config)
+    if config_path.exists():
+        with config_path.open(encoding="utf-8-sig") as config_file:
+            server_config = json.load(config_file)
+        if not isinstance(server_config, dict):
+            parser.error("--config must contain a JSON object")
+    else:
+        parser.error(f"--config file not found: {config_path}")
     workflow_key = os.environ.get("AIR_API_KEY", "")
     approver_key = os.environ.get("AIR_APPROVER_API_KEY", "")
     signing_key = os.environ.get("AIR_SIGNING_KEY", "")
@@ -823,6 +956,7 @@ def main():
         args.output,
         signing_key=signing_key,
         signing_key_id=os.environ.get("AIR_SIGNING_KEY_ID", "air-local-v04"),
+        server_config=server_config,
     )
     with GateServer(
         ("127.0.0.1", args.port), store, workflow_key, approver_key, signing_key

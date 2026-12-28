@@ -483,6 +483,8 @@
               "max_agents_per_human_manager": { "type": "integer", "minimum": 1, "default": 15 },
               "max_permission_checks_per_task": { "type": "integer", "minimum": 1, "default": 5 },
               "max_sub_agent_spawn_depth": { "type": "integer", "minimum": 0 },
+              "sub_agent_delegation_allowed": { "type": "boolean", "default": false },
+              "max_handoff_hops": { "type": "integer", "minimum": 0, "default": 3 },
               "max_ceremonial_chatter_ratio": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.10 },
               "require_structured_schema_handoffs": { "type": "boolean" },
               "flag_zero_value_passthrough": { "type": "boolean" }
@@ -496,6 +498,64 @@
               "allowed_tool_scopes": { "type": "array", "items": { "type": "string" } },
               "memory_write_restricted_for_untrusted_inputs": { "type": "boolean", "default": true },
               "require_parent_goal_alignment": { "type": "boolean", "default": true }
+            },
+            "additionalProperties": false
+          },
+          "containment_and_reconciliation_policy": {
+            "type": "object",
+            "description": "Deterministic containment locks, raw alert integrity, state-diff reconciliation, and Q1 2027 enterprise hardening hooks.",
+            "properties": {
+              "monotonic_escalation_lock": {
+                "type": "boolean",
+                "default": true,
+                "description": "Prevents agents from downgrading One-Way Doors or suppressing human escalation once triggered."
+              },
+              "prohibit_alert_summarization_collapse": {
+                "type": "boolean",
+                "default": true,
+                "description": "Requires raw, uncondensed risk_flags and financial exposure to surface directly to human reviewers."
+              },
+              "require_state_diff_reconciliation": {
+                "type": "boolean",
+                "default": true,
+                "description": "Verifies post-action state mutations match human-approved parameters."
+              },
+              "max_sub_agent_spawn_depth": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0
+              },
+              "single_agent_token_binding_required": {
+                "type": "boolean",
+                "default": true
+              },
+              "proposed_state_diff": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "observed_state_diff": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "q1_2027_enterprise_hardening": {
+                "type": "object",
+                "description": "Planned Q1 2027 enterprise security milestones; not active in local dev mode.",
+                "properties": {
+                  "oidc_approver_binding_enabled": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "kms_hardware_signing_enabled": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "live_crm_kill_switch_webhook_verified": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": false
           },

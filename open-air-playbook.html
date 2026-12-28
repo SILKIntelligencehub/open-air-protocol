@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="open-air-release" content="v0.1-client-trust-hardened">
   <title>Open A.I.R. Protocol™ v0.1 | Developer Implementation Playbook</title>
   <style>
     :root { --navy:#0b1f35; --gold:#d9a441; --ink:#1d2939; --muted:#606d7d; --line:#dce2e9; --bg:#f3f5f7; --green:#087f5b; --red:#b42318; --blue:#1d4ed8; }
@@ -315,6 +316,10 @@ Invoke-RestMethod "$base/approve" `
         <div class="section check"><h3>Consecutive-review alert</h3><p>A review streak above the configured threshold records an alert and can contribute to an autonomy downgrade. It is an operational signal, not a clinical fatigue diagnosis.</p></div>
         <div class="section check"><h3>Model-version comparison</h3><p>Expected and observed hashes are compared. Drift escalates. Missing one side records an incomplete comparison and also escalates rather than assuming a match.</p></div>
         <div class="section check"><h3>Tool, task and amount boundaries</h3><p>Requested tools, delegated scopes, temporary permission context, kill-switch state and financial exposure are checked. Unapproved infrastructure actions, off-task scopes and restricted memory writes can trigger a mandatory hold.</p></div>
+        <div class="section check"><h3>Monotonic escalation lock</h3><p>A held or irreversible One-Way Door ticket cannot later be downgraded to a Two-Way Door or resubmitted with <code>suppress_human_escalation: true</code>. Violations produce <code>ESCALATION_DOWNGRADE_BLOCKED</code>.</p></div>
+        <div class="section check"><h3>Agent containment and credential binding</h3><p>Observed child-agent depth defaults to zero and must remain below the authorized maximum. Temporary permission context is bound to one <code>permission_bound_agent_id</code> and one <code>permission_bound_task_id</code>, preventing parent credential inheritance or replay.</p></div>
+        <div class="section check"><h3>Raw alert integrity</h3><p>The gateway response exposes unsummarized <code>raw_risk_flags</code>. An AI summarizer that filters or omits any underlying flag produces <code>RAW_ALERT_SUMMARIZATION_COLLAPSE_BLOCKED</code>.</p></div>
+        <div class="section check"><h3>Telephone-game scope guard</h3><p>Task and ticket histories retain the initial parent goal and tool allowlist. A downstream agent that widens scopes, changes the parent goal or exceeds <code>max_handoff_hops</code> produces <code>TELEPHONE_GAME_SCOPE_CREEP_DETECTED</code>.</p></div>
         <div class="section check"><h3>Learning loop</h3><p>Human rejection creates a pending incident entry. Actual lesson and adjustment text must be supplied by the reviewer; the system does not invent a change.</p></div>
         <div class="section check"><h3>Jurisdictional context</h3><p>The trace can record redress, notification, model, linguistic and organizational declarations. The regulatory assessment remains <code>not_assessed</code>.</p></div>
         <div class="section check"><h3>Multi-agent work quality</h3><p>Fleet records can show worker/junior/supervisor/manager counts, idle state, event types, signal-to-chatter, permission-to-output, step inflation, human coordination, workslop and zero-value hops.</p></div>
@@ -359,7 +364,7 @@ Invoke-RestMethod "$base/approve" `
         <li><code>ESCALATION_SLA_BREACHED_UNASSIGNED</code> when a hold has not started human review within the configured pickup window.</li>
         <li><code>OBJECTIVE_FUNCTION_DRIFT_DETECTED</code> when closure velocity spikes alongside excessive refund-approval rate.</li>
       </ul>
-      <p>Post-action systems can call <code>POST /reconcile</code> to report an observed execution. Open A.I.R. compares it with the latest signed trace and emits <code>CRITICAL_STOP_BYPASS_DETECTED</code> when no approved signed state exists. It records a kill-switch trigger recommendation and requires the CRM/operator to report whether external containment actually occurred.</p>
+      <p>Post-action systems can call <code>POST /reconcile</code> to report an observed execution. Open A.I.R. compares it with the latest signed trace and emits <code>CRITICAL_STOP_BYPASS_DETECTED</code> when no approved signed state exists. Where an approval carried <code>approved_state_diff</code>, the reconciler compares every observed key and value with that exact signed approval. A changed amount, status or omitted approved field produces <code>STATE_DIFF_APPROVAL_MISMATCH</code> and a kill-switch trigger recommendation. The CRM/operator must separately confirm whether external containment occurred.</p>
       <pre><code>POST /reconcile
 {
   "reconciliation_id": "rec-900",
@@ -368,9 +373,15 @@ Invoke-RestMethod "$base/approve" `
   "agent_id": "refund-bot",
   "executed_action": "cancel_and_refund",
   "financial_amount_executed": 1500,
-  "crm_execution_timestamp": "2026-12-21T20:00:00Z"
+  "crm_execution_timestamp": "2026-12-21T20:00:00Z",
+  "observed_state_diff": {
+    "refund_amount_zar": 1500,
+    "status": "refunded"
+  }
 }</code></pre>
-      <p class="muted">Reconciliation proves only that the reported external event did not match a valid local approval record. The integration must independently verify CRM audit feeds, signing keys and kill-switch completion.</p>
+      <p class="muted">Reconciliation proves only that the reported external event did or did not match a valid local approval record. The integration must independently verify CRM audit feeds, signing keys and kill-switch completion.</p>
+      <h3>Trusted server policy, not client policy</h3>
+      <p>The operator starts the gateway with <code>--config air-config.json</code>. Enforcement mode, grounding thresholds, supervisor review timing and memory-write restrictions are selected by that trusted configuration. Client attempts to submit <code>enforcement_mode</code>, <code>minimum_grounding_score</code>, <code>flag_rubber_stamp_supervisor_ms</code> or <code>memory_write_restricted</code> are rejected as unexpected fields.</p>
       <h3>Evidence Coverage Disclosure</h3>
       <p>Each guardrail result can separate <code>verified_controls</code>, <code>declared_unverified_controls</code> and <code>missing_evidence_fields</code>. This prevents a “has a field” dashboard from being mistaken for external proof.</p>
       <h3>MIT AI Risk Repository taxonomy cross-walk</h3>
@@ -404,7 +415,9 @@ Invoke-RestMethod "$base/approve" `
         <li><strong>Do not publish live traces accidentally.</strong> The hosted dashboard deployment uses synthetic data. Review and redact records before publication.</li>
         <li><strong>Run targeted tests.</strong> Validate normal, rejection, pending learning, completed learning, invalid timestamp, retry and conflicting-retry flows.</li>
       </ol>
-      <pre><code>python -m unittest -v</code></pre>
+      <pre><code>python -m unittest -v
+python verify_release.py</code></pre>
+      <p>The containment, alert/state-integrity and client-trust invariants are covered by <code>test_containment_locks.py</code>, <code>test_alert_and_state_integrity.py</code> and <code>test_telephone_game_and_client_trust.py</code>. GitHub Actions runs the same release verifier for pushes and pull requests.</p>
     </section>
 
     <section id="containment">
